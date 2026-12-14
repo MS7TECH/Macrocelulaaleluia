@@ -51,7 +51,7 @@
 
     .login-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       background: var(--branco);
       border: 1px solid var(--rosa-medio);
       border-radius: 20px;
@@ -61,7 +61,7 @@
 
     .login-brand {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
     .login-brand img {
@@ -89,11 +89,12 @@
       text-align: center;
       font-size: 0.78rem;
       font-weight: 600;
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 10px;
       background: #F1F5F9;
       color: var(--cinza);
+      word-break: break-word;
     }
 
     .db-status-pill.online {
@@ -104,6 +105,12 @@
     .db-status-pill.error {
       background: #FEE2E2;
       color: #991B1B;
+    }
+
+    .login-retry-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 14px;
     }
 
     .form-field {
@@ -324,6 +331,9 @@
     .sidebar-footer {
       padding: 14px;
       border-top: 1px solid var(--borda);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .sync-indicator {
@@ -775,24 +785,6 @@
       font-size: 0.8rem;
     }
 
-    .sub-1728-box {
-      margin-top: 6px;
-      padding-left: 10px;
-      border-left: 2px solid var(--rosa-medio);
-      font-size: 0.76rem;
-    }
-
-    .sub-celula-discipula-celula {
-      margin-top: 6px;
-      padding: 6px 8px;
-      border-radius: 8px;
-      background: var(--rosa-claro);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
     .tree-mini-logo {
       width: 24px;
       height: 24px;
@@ -903,20 +895,6 @@
       margin: 14px 0 8px;
     }
 
-    .doc-texto-lista {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .doc-texto-item {
-      border: 1px solid var(--borda);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.82rem;
-      background: #FAFAFA;
-    }
-
     .doc-oficial-container {
       background: #FFF;
       padding: 8px;
@@ -997,14 +975,6 @@
       margin-bottom: 10px;
     }
 
-    .celula-add-panel {
-      background: var(--rosa-claro);
-      border: 1px solid var(--rosa-medio);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 16px;
-    }
-
     .file-upload-box {
       display: flex;
       align-items: center;
@@ -1020,35 +990,6 @@
       height: 40px;
       border-radius: 8px;
       object-fit: cover;
-    }
-
-    .g12-color-box {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 12px;
-      background: #FFFDF5;
-      border: 1px solid #F3E3B2;
-    }
-
-    .g12-color-inputs {
-      display: flex;
-      gap: 10px;
-      margin-top: 6px;
-    }
-
-    .g12-color-inputs input[type="color"] {
-      width: 48px;
-      padding: 2px;
-      height: 40px;
-      cursor: pointer;
-    }
-
-    .culto-box {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 12px;
-      background: #FDF7FA;
-      border: 1px solid var(--rosa-medio);
     }
 
     .permissoes-grid {
@@ -1171,6 +1112,9 @@
       </div>
 
       <div id="db-status-login" class="db-status-pill">🔄 Conectando ao Supabase...</div>
+      <div class="login-retry-row">
+        <button type="button" class="btn btn-outline btn-sm" onclick="carregarDadosDoSupabase(true)">↻ Testar Conexão</button>
+      </div>
 
       <form onsubmit="realizarLogin(event)">
         <div class="form-field" style="margin-bottom:12px;">
@@ -1200,18 +1144,19 @@
           </div>
 
           <nav class="nav-list">
-            <div class="nav-item active" data-page="dashboard">📊 Dashboard G12</div>
-            <div class="nav-item" data-page="lideres">🏠 Células &amp; Liderança</div>
-            <div class="nav-item" data-page="discipulas">🌸 Discípulas &amp; Jornada</div>
-            <div class="nav-item" data-page="desistencias">🔄 Movimentações &amp; Baixas</div>
-            <div class="nav-item" data-page="aniversariantes">🎂 Aniversariantes</div>
-            <div class="nav-item" data-page="relatorios">📑 Relatório da Liderança</div>
-            <div class="nav-item" data-page="acessos" id="menu-acessos-admin" style="display:none;">🔐 Acessos &amp; Domínio</div>
+            <div class="nav-item active" data-page="dashboard" onclick="navegar('dashboard')">📊 Dashboard G12</div>
+            <div class="nav-item" data-page="lideres" onclick="navegar('lideres')">🏠 Células &amp; Liderança</div>
+            <div class="nav-item" data-page="discipulas" onclick="navegar('discipulas')">🌸 Discípulas &amp; Jornada</div>
+            <div class="nav-item" data-page="desistencias" onclick="navegar('desistencias')">🔄 Movimentações &amp; Baixas</div>
+            <div class="nav-item" data-page="aniversariantes" onclick="navegar('aniversariantes')">🎂 Aniversariantes</div>
+            <div class="nav-item" data-page="relatorios" onclick="navegar('relatorios')">📑 Relatório da Liderança</div>
+            <div class="nav-item" data-page="acessos" id="menu-acessos-admin" style="display:none;" onclick="navegar('acessos')">🔐 Acessos &amp; Domínio</div>
           </nav>
         </div>
 
         <div class="sidebar-footer">
           <span id="sync-badge" class="sync-indicator loading">⏳ Sincronizando...</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="carregarDadosDoSupabase(true)">↻ Sincronizar Agora</button>
         </div>
       </aside>
 
@@ -1281,8 +1226,8 @@
                   <p style="font-size:0.8rem;color:var(--cinza);">Cadastro completo, batismo, culto regular, UV, reencontro e CD.</p>
                 </div>
                 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-                  <input type="text" id="busca-discipula" placeholder="Buscar discípula por nome..." oninput="filtrarDiscipulas()" style="padding:8px 12px;border:1px solid var(--borda);border-radius:10px;font-size:0.84rem;" />
-                  <select id="filtro-hierarquia-discipulas" onchange="filtrarDiscipulas()" style="padding:8px 12px;border:1px solid var(--borda);border-radius:10px;font-size:0.84rem;">
+                  <input type="text" id="busca-discipula" placeholder="Buscar discípula por nome..." oninput="renderDiscipulas()" style="padding:8px 12px;border:1px solid var(--borda);border-radius:10px;font-size:0.84rem;" />
+                  <select id="filtro-hierarquia-discipulas" onchange="renderDiscipulas()" style="padding:8px 12px;border:1px solid var(--borda);border-radius:10px;font-size:0.84rem;">
                     <option value="">Todas as Hierarquias</option>
                     <option value="G12">G12</option>
                     <option value="144">144</option>
@@ -1377,7 +1322,7 @@
               <div class="section-header">
                 <div>
                   <h3>📑 Relatório da Liderança &amp; Movimentações</h3>
-                  <p style="font-size:0.8rem;color:var(--cinza);">Filtre os dados desejados, visualize os gráficos e gere o relatório oficial em PDF ou texto.</p>
+                  <p style="font-size:0.8rem;color:var(--cinza);">Filtre os dados desejados, visualize os gráficos e gere o relatório oficial em PDF.</p>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                   <button type="button" class="btn btn-outline btn-sm" onclick="limparQuestionarioRelatorio()">↺ Limpar Filtros</button>
@@ -1565,7 +1510,9 @@
     const SUPABASE_URL = 'https://erubgcvrxphvnjydkuga.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_o1FNdEXD8B35qqom5h_wiA_y8dIQWbu';
 
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
 
     let db = {
       perfisLideranca: [],
@@ -1584,7 +1531,6 @@
     let chartJornadaModal = null;
     let chartSecundarioModal = null;
 
-    // Mantém os dados selecionados visíveis e permite ocultar indicadores quando desejado
     const estadoBlocosRelatorio = {
       indicadores: true,
       graficos: true,
@@ -1592,10 +1538,7 @@
     };
 
     let ultimoIdGerado = 0;
-    
-    // =========================================================================
-    // LISTAS DE BAIRROS (Salvador 171 + Lauro de Freitas)
-    // =========================================================================
+
     const BAIRROS_SALVADOR = [
       "Acupe","Aeroporto","Águas Claras","Alto da Terezinha","Alto das Pombas","Alto do Cabrito","Alto do Coqueirinho","Amaralina","Areia Branca","Arenoso","Arraial do Retiro","Bairro da Paz","Baixa de Quintas","Barbalho","Barra","Barreiras","Barris","Beiru/Tancredo Neves","Boa Viagem","Boa Vista de Brotas","Boa Vista de São Caetano","Boca da Mata","Boca do Rio","Bom Juá","Bonfim","Brotas","Cabula","Cabula VI","Caixa D'Água","Cajazeiras II","Cajazeiras IV","Cajazeiras V","Cajazeiras VI","Cajazeiras VII","Cajazeiras VIII","Cajazeiras X","Cajazeiras XI","Calabar","Calabetão","Calçada","Caminho das Árvores","Caminho de Areia","Campinas de Pirajá","Canabrava","Candeal","Canela","Capelinha","Cassange","Castelo Branco","Centro","Centro Administrativo da Bahia","Centro Histórico","Chame-Chame","Chapada do Rio Vermelho","Cidade Nova","Colinas de Periperi","Comércio","Cosme de Farias","Costa Azul","Coutos","Curuzu","Dois de Julho","Dom Avelar","Engenho Velho da Federação","Engenho Velho de Brotas","Engomadeira","Fazenda Coutos","Fazenda Grande do Retiro","Federação","Garcia","Graça","Granjas Rurais Presidente Vargas","Horto Florestal","IAPI","Ilha Amarela","Ilha de Bom Jesus dos Passos","Ilha de Maré","Ilha dos Frades","Imbuí","Itacaranha","Itaigara","Itapuã","Jardim das Margaridas","Jardim Nova Esperança","Jardim Santo Inácio","Liberdade","Lobato","Luiz Anselmo","Marechal Rondon","Mares","Massaranduba","Mata Escura","Matatu","Monte Serrat","Mussurunga","Narandiba","Nordeste de Amaralina","Novo Horizonte","Ondina","Palestina","Paripe","Patamares","Pau da Lima","Pau Miúdo","Pernambués","Pero Vaz","Piatã","Pirajá","Pituaçu","Pituba","Aquarius","Plataforma","Porto Seco Pirajá","Praia do Flamengo","Praia Grande","Resgate","Ribeira","Rio Sena","Rio Vermelho","Roma","Saboeiro","Santa Cruz","Santa Mônica","Santo Antônio","São Caetano","São Cristóvão","São Gonçalo","São Marcos","São Rafael","São Tomé de Paripe","Saramandaia","Sete de Abril","Stella Maris","Stiep","Sussuarana","Tancredo Neves","Tororó","Uruguai","Valéria","Vila Canária","Vila Laura","Vila Ruy Barbosa","Vista Alegre","Vitória"
     ];
@@ -1603,6 +1546,20 @@
     const BAIRROS_LAURO = [
       "Aracuí","Areia Branca","Barro Duro","Buraquinho","Caixa D'Água","Caji","Capelão","Centro","Ipitanga","Itinga","Jambeiro","Parque São Paulo","Pitangueiras","Portão","Quingoma","Recreio Ipitanga","Vida Nova","Vila Praiana","Vilas do Atlântico"
     ];
+
+    function iniciais(nome) {
+      if (!nome) return 'MA';
+      const partes = String(nome).trim().split(/\s+/).filter(Boolean);
+      if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+      return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+    }
+
+    function renderAvatarDisc(fotoUrl, nome) {
+      if (fotoUrl && String(fotoUrl).trim() !== '') {
+        return `<div class="foto-disc"><img src="${fotoUrl}" alt="${nome}" onerror="this.parentElement.textContent='${iniciais(nome)}'" /></div>`;
+      }
+      return `<div class="foto-disc">${iniciais(nome)}</div>`;
+    }
 
     function atualizarBairrosPorMunicipio() {
       const mun = document.getElementById('f-municipio')?.value || '';
@@ -1658,20 +1615,12 @@
           selMun.value = 'Salvador';
           atualizarBairrosPorMunicipio();
           const selB = document.getElementById('f-bairro');
-          if (selB) {
-            const opt = Array.from(selB.options).find(o => o.value.toLowerCase() === bairro.toLowerCase());
-            if (opt) selB.value = opt.value;
-            else selB.value = bairro;
-          }
+          if (selB) selB.value = bairro;
         } else if (mun.toLowerCase().includes('lauro')) {
           selMun.value = 'Lauro de Freitas';
           atualizarBairrosPorMunicipio();
           const selB = document.getElementById('f-bairro');
-          if (selB) {
-            const opt = Array.from(selB.options).find(o => o.value.toLowerCase() === bairro.toLowerCase());
-            if (opt) selB.value = opt.value;
-            else selB.value = bairro;
-          }
+          if (selB) selB.value = bairro;
         } else {
           selMun.value = 'Outros';
           atualizarBairrosPorMunicipio();
@@ -1698,7 +1647,7 @@
 
     function normalizarNome(str) {
       if (!str) return '';
-      return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+      return String(str).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
     }
 
     function normalizarId(val) {
@@ -1715,7 +1664,7 @@
     }
 
     function isBatizadaRegistro(d) {
-      return d && (d.batizada === true || d.batizada === 'Sim');
+      return Boolean(d && (d.batizada === true || d.batizada === 'Sim'));
     }
 
     function resolverValorIdSupabase(celulaId, registroExistente = null) {
@@ -1733,8 +1682,8 @@
     }
 
     function extrairBairroEMunicipio(textoLocal) {
-      if (!textoLocal || textoLocal.trim() === '') return 'Não informado';
-      const limpo = textoLocal.trim();
+      if (!textoLocal || String(textoLocal).trim() === '') return 'Não informado';
+      const limpo = String(textoLocal).trim();
       if (limpo.includes(',')) {
         const partes = limpo.split(',').map(p => p.trim()).filter(Boolean);
         if (partes.length >= 2) {
@@ -1746,19 +1695,19 @@
     }
 
     function obterLocalidadeDiscipula(d) {
-      if (d.endereco && d.endereco.trim() !== '') {
+      if (d.endereco && String(d.endereco).trim() !== '') {
         return extrairBairroEMunicipio(d.endereco);
       }
       const cel = db.lideres.find(l => mesmoId(l.id, d.lider_id));
-      if (cel && cel.local && cel.local.trim() !== '') {
+      if (cel && cel.local && String(cel.local).trim() !== '') {
         return extrairBairroEMunicipio(cel.local);
       }
       return 'Não informado';
     }
 
     function obterDataCadastroDiscipula(d) {
-      if (d.data_cadastro) return d.data_cadastro.slice(0, 10);
-      if (d.created_at) return d.created_at.slice(0, 10);
+      if (d.data_cadastro) return String(d.data_cadastro).slice(0, 10);
+      if (d.created_at) return String(d.created_at).slice(0, 10);
       if (d.id && Number(d.id) > 1000000000000) {
         try {
           return new Date(Number(d.id)).toISOString().slice(0, 10);
@@ -1770,7 +1719,7 @@
     function estaNoPeriodo(dataIso, inicio, fim) {
       if (!inicio && !fim) return true;
       if (!dataIso) return false;
-      const d = dataIso.slice(0, 10);
+      const d = String(dataIso).slice(0, 10);
       if (inicio && d < inicio) return false;
       if (fim && d > fim) return false;
       return true;
@@ -1780,10 +1729,7 @@
       if (!l) return false;
       const nomeCel = normalizarNome(l.celular_que_lidera);
       const ger = normalizarNome(l.geracao);
-      if (ger === 'lider da macro' || ger.includes('macro') || nomeCel.includes('macrocelula')) {
-        return true;
-      }
-      return false;
+      return ger === 'lider da macro' || ger.includes('macro') || nomeCel.includes('macrocelula');
     }
 
     function isRegistroAleluia(l) {
@@ -1799,12 +1745,12 @@
     }
 
     function getCelulaMacroRoot() {
-      const ativas = db.lideres.filter(l => l.ativa);
+      const ativas = db.lideres.filter(l => l.ativa !== false);
       return ativas.find(l => isRegistroMacroOrganizacao(l)) || ativas.find(l => l.parent_id === null) || ativas[0];
     }
 
     function getCelulaAleluiaReal() {
-      const ativas = db.lideres.filter(l => l.ativa);
+      const ativas = db.lideres.filter(l => l.ativa !== false);
       return (
         ativas.find(l => !isRegistroMacroOrganizacao(l) && isRegistroAleluia(l)) ||
         ativas.find(l => isRegistroAleluia(l)) ||
@@ -1812,46 +1758,17 @@
       );
     }
 
-    function getIdsEquivalentesCelula(celulaId) {
-      const ids = new Set([normalizarId(celulaId)]);
-      const celAtual = db.lideres.find(l => mesmoId(l.id, celulaId));
-
-      if (celAtual && isRegistroAleluia(celAtual)) {
-        db.lideres.forEach(l => {
-          if (l.ativa && isRegistroAleluia(l)) {
-            ids.add(normalizarId(l.id));
-          }
-        });
-      }
-
-      let adicionou = true;
-      while (adicionou) {
-        adicionou = false;
-        db.lideres.forEach(l => {
-          if (!l.ativa || l.parent_id == null) return;
-          if (ids.has(normalizarId(l.parent_id)) && !ids.has(normalizarId(l.id))) {
-            if (celAtual && isRegistroAleluia(celAtual) && (l.geracao || '').toUpperCase().includes('G12') && !isRegistroAleluia(l)) {
-              return;
-            }
-            ids.add(normalizarId(l.id));
-            adicionou = true;
-          }
-        });
-      }
-      return ids;
-    }
-
-    async function buscarTabelaComTimeout(tabela, ms = 7000) {
+    async function buscarTabelaComTimeout(tabela, ms = 10000) {
       const queryPromise = supabaseClient.from(tabela).select('*');
       const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error(`Timeout (${ms}ms) em${tabela}`)), ms)
+        setTimeout(() => reject(new Error(`Timeout (${ms}ms) em ${tabela}`)), ms)
       );
       const res = await Promise.race([queryPromise, timeoutPromise]);
-      if (res.error) throw new Error(`${tabela}:${res.error.message}`);
+      if (res.error) throw new Error(`${tabela}: ${res.error.message}`);
       return res.data || [];
     }
 
-    async function carregarDadosDoSupabase() {
+    async function carregarDadosDoSupabase(atualizarTelaSeLogado = false) {
       const pillLogin = document.getElementById('db-status-login');
       if (pillLogin) {
         pillLogin.textContent = '🔄 Conectando ao Supabase...';
@@ -1886,12 +1803,16 @@
         db.desistencias = rDesistencias.value.sort((a, b) => (b.id || 0) - (a.id || 0));
       }
 
+      if (atualizarTelaSeLogado && usuarioLogado) {
+        atualizarInterfaceCompleta();
+      }
+
       const usuariosOk = rUsuarios.status === 'fulfilled';
-      const celulasReais = db.lideres.filter(l => l.ativa && !isRegistroMacroOrganizacao(l));
+      const celulasReais = db.lideres.filter(l => l.ativa !== false && !isRegistroMacroOrganizacao(l));
 
       if (usuariosOk && erros.length === 0) {
         if (pillLogin) {
-          pillLogin.textContent = `🟢 Banco Supabase Conectado (${celulasReais.length} células ativas)`;
+          pillLogin.textContent = `🟢 Banco Supabase Conectado (${celulasReais.length} células ativas • ${db.usuarios.length} acessos)`;
           pillLogin.className = 'db-status-pill online';
         }
         setSyncStatus('🟢 Supabase Conectado', 'online');
@@ -1901,17 +1822,299 @@
       if (usuariosOk && erros.length > 0) {
         console.warn('Avisos parciais ao carregar tabelas:', erros);
         if (pillLogin) {
-          pillLogin.textContent = `🟢 Conectado (${db.usuarios.length} logins • aviso em 1+ tabela)`;
+          pillLogin.textContent = `🟡 Conectado (${db.usuarios.length} logins) • Aviso: ${erros.join(' | ')}`;
           pillLogin.className = 'db-status-pill online';
         }
         setSyncStatus('🟡 Conectado (Parcial)', 'loading');
         return true;
       }
 
-      const msgErro = erros.join(' | ') || 'Falha ao consultar tabela usuarios';
+      const msgErro = erros.join(' | ') || 'Falha ao consultar tabela usuarios (verifique políticas RLS no Supabase)';
       console.error('Erro ao conectar com Supabase:', msgErro);
       if (pillLogin) {
-        pillLogin.textContent = `🔴 Erro Supabase: ${msgErro}`; pillLogin.className = 'db-status-pill error'; } setSyncStatus('🔴 Falha na Conexão', 'error'); return false; }  window.addEventListener('DOMContentLoaded', () => { carregarDadosDoSupabase(); });  // ========================================================================= // 2. CÁLCULO EXATO DAS MÉTRICAS (MACRO = ORGANIZAÇÃO) // ========================================================================= function isCargoLider(cargoStr) { const nv = normalizarNome(cargoStr \vert{}\vert{} ''); return nv.includes('lider') \vert{}\vert{} nv.includes('macro') \vert{}\vert{} nv.includes('g12') \vert{}\vert{} nv.includes('144') \vert{}\vert{} nv.includes('1728') \vert{}\vert{} nv.includes('20736'); }  function getDiscipulasUnicasVisiveis() { const brutas = getDiscipulasVisiveis(); const mapa = new Map(); brutas.forEach(d => { const chave = normalizarNome(d.nome); if (!chave) return; if (!mapa.has(chave)) { mapa.set(chave, d); } }); return Array.from(mapa.values()); }  function calcularMetricasCobertura() { const rootMacro = getCelulaMacroRoot(); const nomeMacroNorm = rootMacro ? normalizarNome(rootMacro.nome) : '';  const celulasReaisAtivas = getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c)); const numCelulas = celulasReaisAtivas.length;  const discipulasUnicas = getDiscipulasUnicasVisiveis().filter(d => normalizarNome(d.nome) !== nomeMacroNorm); const totalDiscipulasCadastradas = discipulasUnicas.length;  const setLideresUnicas = new Set(); celulasReaisAtivas.forEach(c => { if (c.nome && normalizarNome(c.nome) !== nomeMacroNorm) { setLideresUnicas.add(normalizarNome(c.nome)); } }); discipulasUnicas.forEach(d => { if (isCargoLider(d.nivel_lideranca)) { setLideresUnicas.add(normalizarNome(d.nome)); } }); const totalLideres = setLideresUnicas.size;  const totalDiscipulasNaoLideres = discipulasUnicas.filter(d => !setLideresUnicas.has(normalizarNome(d.nome))).length;  const setCoberturaGeral = new Set(setLideresUnicas); discipulasUnicas.forEach(d => setCoberturaGeral.add(normalizarNome(d.nome))); const totalCobertura = setCoberturaGeral.size;  const batizadas = discipulasUnicas.filter(d => isBatizadaRegistro(d)).length; const naoBatizadas = discipulasUnicas.filter(d => !isBatizadaRegistro(d)).length;  return { numCelulas, totalLideres, totalDiscipulasCadastradas, totalDiscipulasNaoLideres, totalCobertura, batizadas, naoBatizadas, celulasReaisAtivas, discipulasUnicas }; }  function encontrarDiscipulasDuplicadas() { const mapa = new Map(); const duplicadas = [];  getDiscipulasVisiveis().forEach(d => { const chave = normalizarNome(d.nome); if (!chave) return; if (mapa.has(chave)) { duplicadas.push({ original: mapa.get(chave), copia: d }); } else { mapa.set(chave, d); } }); return duplicadas; }  // ========================================================================= // 3. MÁSCARA DE TELEFONE & UPLOAD DE ARQUIVOS // ========================================================================= function mascaraTelefone(input) { let v = input.value.replace(/\D/g, ""); if (v.length > 11) v = v.slice(0, 11); if (v.length > 10) { v = v.replace(/^(\d{2})(\d{5})(\d{4}).*/, "($1) $2-$3"); } else if (v.length > 6) { v = v.replace(/^(\d{2})(\d{4})(\d{0,4}).*/, "($1) $2-$3"); } else if (v.length > 2) { v = v.replace(/^(\d{2})(\d{0,5}).*/, "($1) $2"); } else if (v.length > 0) { v = v.replace(/^(\d*)/, "($1"); } input.value = v; }  function processarArquivoFotoCelula(input) { if (input.files && input.files[0]) { const reader = new FileReader(); reader.onload = function(e) { tempFotoCelulaBase64 = e.target.result; const prev = document.getElementById('preview-foto-celula'); if (prev) { prev.src = tempFotoCelulaBase64; prev.style.display = 'block'; } }; reader.readAsDataURL(input.files[0]); } }  function processarArquivoFotoDiscipula(input) { if (input.files && input.files[0]) { const reader = new FileReader(); reader.onload = function(e) { tempFotoDiscipulaBase64 = e.target.result; const prev = document.getElementById('preview-foto-discipula'); if (prev) { prev.src = tempFotoDiscipulaBase64; prev.style.display = 'block'; } }; reader.readAsDataURL(input.files[0]); } }  // ========================================================================= // 4. SISTEMA DE LOGIN & PERMISSÕES // ========================================================================= async function realizarLogin(e) { e.preventDefault(); const btn = document.getElementById('btn-login-submit'); const userInp = document.getElementById('login-user').value.trim().toLowerCase(); const passInp = document.getElementById('login-pass').value.trim();  if (!userInp \vert{}\vert{} !passInp) { alert('Preencha usuário e senha!'); return; }  btn.disabled = true; btn.textContent = 'Verificando no Banco...';  if (db.usuarios.length === 0) { await carregarDadosDoSupabase(); }  const conta = db.usuarios.find( u => String(u.login \vert{}\vert{} '').trim().toLowerCase() === userInp && String(u.senha \vert{}\vert{} '').trim() === passInp );  btn.disabled = false; btn.textContent = 'Entrar no Sistema';  if (!conta) { if (db.usuarios.length === 0) { alert('Não foi possível ler a lista de usuários no Supabase. Verifique a mensagem vermelha abaixo do botão Entrar.'); } else { alert('Usuário ou senha inválidos!'); } return; }  usuarioLogado = conta; document.getElementById('login-screen').style.display = 'none'; document.getElementById('app').style.display = 'block';  aplicarPermissoesUsuario(); atualizarInterfaceCompleta(); window.navegar('dashboard'); }  function sairSistema() { usuarioLogado = null; document.getElementById('app').style.display = 'none'; document.getElementById('login-screen').style.display = 'flex'; document.getElementById('login-pass').value = ''; }  function isMacroAdmin() { return usuarioLogado && (usuarioLogado.perfil_id === 'MACRO' \vert{}\vert{} usuarioLogado.pode_gerenciar_acessos); }  function isLiderG12OuSuperior() { if (!usuarioLogado) return false; if (isMacroAdmin()) return true; const pId = (usuarioLogado.perfil_id \vert{}\vert{} '').toUpperCase(); const pNome = (usuarioLogado.perfil_nome \vert{}\vert{} '').toUpperCase(); return pId.includes('G12') \vert{}\vert{} pNome.includes('G12') \vert{}\vert{} usuarioLogado.pode_criar_celula; }  function aplicarPermissoesUsuario() { document.getElementById('topbar-nome').textContent = usuarioLogado.nome; document.getElementById('topbar-avatar').textContent = iniciais(usuarioLogado.nome); document.getElementById('topbar-cargo').textContent = isMacroAdmin() ? 'Líder da Macro' : (usuarioLogado.perfil_nome \vert{}\vert{} 'Liderança');  const menuAcessos = document.getElementById('menu-acessos-admin'); const btnNovaCelula = document.getElementById('btn-nova-celula'); const btnNovaDiscipula = document.getElementById('btn-nova-discipula'); const btnNovoPerfilGlobal = document.getElementById('btn-novo-perfil-global'); const blocoPerfisGlobais = document.getElementById('bloco-perfis-globais');  menuAcessos.style.display = isLiderG12OuSuperior() ? 'flex' : 'none'; btnNovaCelula.style.display = usuarioLogado.pode_criar_celula ? 'inline-flex' : 'none'; btnNovaDiscipula.style.display = usuarioLogado.pode_editar_discipulas ? 'inline-flex' : 'none';  if (btnNovoPerfilGlobal) btnNovoPerfilGlobal.style.display = isMacroAdmin() ? 'inline-flex' : 'none'; if (blocoPerfisGlobais) blocoPerfisGlobais.style.display = isMacroAdmin() ? 'block' : 'none'; }  function getCelulasVisiveis() { const ativas = db.lideres.filter(l => l.ativa); if (isMacroAdmin()) return ativas;  const nomeLogada = normalizarNome(usuarioLogado.nome); const minhasPropriasCelulas = ativas.filter(l => normalizarNome(l.nome) === nomeLogada); const resultadoIds = new Set(minhasPropriasCelulas.map(c => normalizarId(c.id)));  let adicionou = true; while (adicionou) { adicionou = false; ativas.forEach(c => { if (c.parent_id != null && resultadoIds.has(normalizarId(c.parent_id)) && !resultadoIds.has(normalizarId(c.id))) { resultadoIds.add(normalizarId(c.id)); adicionou = true; } }); } return ativas.filter(c => resultadoIds.has(normalizarId(c.id))); }  function podeGerenciarCelula(celulaId) { if (isMacroAdmin()) return true; if (celulaId == null \vert{}\vert{} celulaId === '') return false; const permitidas = getCelulasVisiveis(); return permitidas.some(c => mesmoId(c.id, celulaId)); }  function getDiscipulasVisiveis() { if (isMacroAdmin()) return db.discipulas; const minhasCelulasIds = getCelulasVisiveis().map(c => normalizarId(c.id)); return db.discipulas.filter(d => d.lider_id != null && minhasCelulasIds.includes(normalizarId(d.lider_id))); }  function getProximoPerfilHierarquico() { const pNome = (usuarioLogado?.perfil_nome \vert{}\vert{} '').toUpperCase(); const pId = (usuarioLogado?.perfil_id \vert{}\vert{} '').toUpperCase();  if (pNome.includes('G12') \vert{}\vert{} pId.includes('G12')) { return db.perfisLideranca.find(p => p.nome.includes('144') \vert{}\vert{} p.id.includes('144')) \vert{}\vert{} { id: '144', nome: 'Liderança 144' }; } if (pNome.includes('144') \vert{}\vert{} pId.includes('144')) { return db.perfisLideranca.find(p => p.nome.includes('1728') \vert{}\vert{} p.id.includes('1728')) \vert{}\vert{} { id: '1728', nome: 'Liderança 1728' }; } if (pNome.includes('1728') \vert{}\vert{} pId.includes('1728')) { return db.perfisLideranca.find(p => p.nome.includes('20736') \vert{}\vert{} p.id.includes('20736')) \vert{}\vert{} { id: '20736', nome: 'Liderança 20736' }; } return db.perfisLideranca.find(p => p.nome.includes('144')) \vert{}\vert{} db.perfisLideranca[db.perfisLideranca.length - 1] \vert{}\vert{} { id: '144', nome: 'Liderança 144' }; }  function atualizarInterfaceCompleta() { renderDashboard(); renderPastasCelulas(); renderDiscipulas(); renderDesistencias(); if (isLiderG12OuSuperior()) renderTabelaAcessos(); }  // ========================================================================= // 5. NAVEGAÇÃO // ========================================================================= function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }  window.navegar = function(page) { if (page === 'acessos' && !isLiderG12OuSuperior()) return;  document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));  const el = document.getElementById('page-' + page); if (el) el.classList.add('active');  const nav = document.querySelector(`.nav-item[data-page="${page}"]`);
+        pillLogin.textContent = `🔴 Erro Supabase: ${msgErro}`;
+        pillLogin.className = 'db-status-pill error';
+      }
+      setSyncStatus('🔴 Falha na Conexão', 'error');
+      return false;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      carregarDadosDoSupabase();
+    });
+
+    // =========================================================================
+    // 2. CÁLCULO EXATO DAS MÉTRICAS (MACRO = ORGANIZAÇÃO)
+    // =========================================================================
+    function isCargoLider(cargoStr) {
+      const nv = normalizarNome(cargoStr || '');
+      return nv.includes('lider') || nv.includes('macro') || nv.includes('g12') || nv.includes('144') || nv.includes('1728') || nv.includes('20736');
+    }
+
+    function getDiscipulasUnicasVisiveis() {
+      const brutas = getDiscipulasVisiveis();
+      const mapa = new Map();
+      brutas.forEach(d => {
+        const chave = normalizarNome(d.nome);
+        if (!chave) return;
+        if (!mapa.has(chave)) {
+          mapa.set(chave, d);
+        }
+      });
+      return Array.from(mapa.values());
+    }
+
+    function calcularMetricasCobertura() {
+      const rootMacro = getCelulaMacroRoot();
+      const nomeMacroNorm = rootMacro ? normalizarNome(rootMacro.nome) : '';
+
+      const celulasReaisAtivas = getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c));
+      const numCelulas = celulasReaisAtivas.length;
+
+      const discipulasUnicas = getDiscipulasUnicasVisiveis().filter(d => normalizarNome(d.nome) !== nomeMacroNorm);
+      const totalDiscipulasCadastradas = discipulasUnicas.length;
+
+      const setLideresUnicas = new Set();
+      celulasReaisAtivas.forEach(c => {
+        if (c.nome && normalizarNome(c.nome) !== nomeMacroNorm) {
+          setLideresUnicas.add(normalizarNome(c.nome));
+        }
+      });
+      discipulasUnicas.forEach(d => {
+        if (isCargoLider(d.nivel_lideranca)) {
+          setLideresUnicas.add(normalizarNome(d.nome));
+        }
+      });
+      const totalLideres = setLideresUnicas.size;
+
+      const totalDiscipulasNaoLideres = discipulasUnicas.filter(d => !setLideresUnicas.has(normalizarNome(d.nome))).length;
+
+      const setCoberturaGeral = new Set(setLideresUnicas);
+      discipulasUnicas.forEach(d => setCoberturaGeral.add(normalizarNome(d.nome)));
+      const totalCobertura = setCoberturaGeral.size;
+
+      const batizadas = discipulasUnicas.filter(d => isBatizadaRegistro(d)).length;
+      const naoBatizadas = discipulasUnicas.filter(d => !isBatizadaRegistro(d)).length;
+
+      return {
+        numCelulas,
+        totalLideres,
+        totalDiscipulasCadastradas,
+        totalDiscipulasNaoLideres,
+        totalCobertura,
+        batizadas,
+        naoBatizadas,
+        celulasReaisAtivas,
+        discipulasUnicas
+      };
+    }
+
+    function encontrarDiscipulasDuplicadas() {
+      const mapa = new Map();
+      const duplicadas = [];
+      getDiscipulasVisiveis().forEach(d => {
+        const chave = normalizarNome(d.nome);
+        if (!chave) return;
+        if (mapa.has(chave)) {
+          duplicadas.push({ original: mapa.get(chave), copia: d });
+        } else {
+          mapa.set(chave, d);
+        }
+      });
+      return duplicadas;
+    }
+
+    // =========================================================================
+    // 3. MÁSCARA DE TELEFONE & UPLOAD DE ARQUIVOS
+    // =========================================================================
+    function mascaraTelefone(input) {
+      let v = input.value.replace(/\D/g, "");
+      if (v.length > 11) v = v.slice(0, 11);
+      if (v.length > 10) {
+        v = v.replace(/^(\d{2})(\d{5})(\d{4}).*/, "($1) $2-$3");
+      } else if (v.length > 6) {
+        v = v.replace(/^(\d{2})(\d{4})(\d{0,4}).*/, "($1) $2-$3");
+      } else if (v.length > 2) {
+        v = v.replace(/^(\d{2})(\d{0,5}).*/, "($1) $2");
+      } else if (v.length > 0) {
+        v = v.replace(/^(\d*)/, "($1");
+      }
+      input.value = v;
+    }
+
+    function processarArquivoFotoCelula(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          tempFotoCelulaBase64 = e.target.result;
+          const prev = document.getElementById('preview-foto-celula');
+          if (prev) {
+            prev.src = tempFotoCelulaBase64;
+            prev.style.display = 'block';
+          }
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function processarArquivoFotoDiscipula(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          tempFotoDiscipulaBase64 = e.target.result;
+          const prev = document.getElementById('preview-foto-discipula');
+          if (prev) {
+            prev.src = tempFotoDiscipulaBase64;
+            prev.style.display = 'block';
+          }
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    // =========================================================================
+    // 4. SISTEMA DE LOGIN & PERMISSÕES
+    // =========================================================================
+    async function realizarLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-login-submit');
+      const userInp = document.getElementById('login-user').value.trim().toLowerCase();
+      const passInp = document.getElementById('login-pass').value.trim();
+
+      if (!userInp || !passInp) {
+        alert('Preencha usuário e senha!');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Verificando no Banco...';
+
+      if (db.usuarios.length === 0) {
+        await carregarDadosDoSupabase();
+      }
+
+      const conta = db.usuarios.find(
+        u => String(u.login || '').trim().toLowerCase() === userInp && String(u.senha || '').trim() === passInp
+      );
+
+      btn.disabled = false;
+      btn.textContent = 'Entrar no Sistema';
+
+      if (!conta) {
+        if (db.usuarios.length === 0) {
+          alert('Não foi possível ler a lista de usuários no Supabase. Verifique a mensagem vermelha abaixo do botão Entrar ou as políticas RLS da tabela usuarios.');
+        } else {
+          alert('Usuário ou senha inválidos!');
+        }
+        return;
+      }
+
+      usuarioLogado = conta;
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+
+      aplicarPermissoesUsuario();
+      atualizarInterfaceCompleta();
+      window.navegar('dashboard');
+    }
+
+    function sairSistema() {
+      usuarioLogado = null;
+      document.getElementById('app').style.display = 'none';
+      document.getElementById('login-screen').style.display = 'flex';
+      document.getElementById('login-pass').value = '';
+    }
+
+    function isMacroAdmin() {
+      return Boolean(usuarioLogado && (usuarioLogado.perfil_id === 'MACRO' || usuarioLogado.pode_gerenciar_acessos));
+    }
+
+    function isLiderG12OuSuperior() {
+      if (!usuarioLogado) return false;
+      if (isMacroAdmin()) return true;
+      const pId = (usuarioLogado.perfil_id || '').toUpperCase();
+      const pNome = (usuarioLogado.perfil_nome || '').toUpperCase();
+      return pId.includes('G12') || pNome.includes('G12') || Boolean(usuarioLogado.pode_criar_celula);
+    }
+
+    function aplicarPermissoesUsuario() {
+      document.getElementById('topbar-nome').textContent = usuarioLogado.nome || 'Líder';
+      document.getElementById('topbar-avatar').textContent = iniciais(usuarioLogado.nome);
+      document.getElementById('topbar-cargo').textContent = isMacroAdmin() ? 'Líder da Macro' : (usuarioLogado.perfil_nome || 'Liderança');
+
+      const menuAcessos = document.getElementById('menu-acessos-admin');
+      const btnNovaCelula = document.getElementById('btn-nova-celula');
+      const btnNovaDiscipula = document.getElementById('btn-nova-discipula');
+      const btnNovoPerfilGlobal = document.getElementById('btn-novo-perfil-global');
+      const blocoPerfisGlobais = document.getElementById('bloco-perfis-globais');
+
+      menuAcessos.style.display = isLiderG12OuSuperior() ? 'flex' : 'none';
+      btnNovaCelula.style.display = usuarioLogado.pode_criar_celula ? 'inline-flex' : 'none';
+      btnNovaDiscipula.style.display = usuarioLogado.pode_editar_discipulas ? 'inline-flex' : 'none';
+
+      if (btnNovoPerfilGlobal) btnNovoPerfilGlobal.style.display = isMacroAdmin() ? 'inline-flex' : 'none';
+      if (blocoPerfisGlobais) blocoPerfisGlobais.style.display = isMacroAdmin() ? 'block' : 'none';
+    }
+
+    function getCelulasVisiveis() {
+      const ativas = db.lideres.filter(l => l.ativa !== false);
+      if (isMacroAdmin()) return ativas;
+
+      const nomeLogada = normalizarNome(usuarioLogado.nome);
+      const minhasPropriasCelulas = ativas.filter(l => normalizarNome(l.nome) === nomeLogada);
+      const resultadoIds = new Set(minhasPropriasCelulas.map(c => normalizarId(c.id)));
+
+      let adicionou = true;
+      while (adicionou) {
+        adicionou = false;
+        ativas.forEach(c => {
+          if (c.parent_id != null && resultadoIds.has(normalizarId(c.parent_id)) && !resultadoIds.has(normalizarId(c.id))) {
+            resultadoIds.add(normalizarId(c.id));
+            adicionou = true;
+          }
+        });
+      }
+      return ativas.filter(c => resultadoIds.has(normalizarId(c.id)));
+    }
+
+    function podeGerenciarCelula(celulaId) {
+      if (isMacroAdmin()) return true;
+      if (celulaId == null || celulaId === '') return false;
+      const permitidas = getCelulasVisiveis();
+      return permitidas.some(c => mesmoId(c.id, celulaId));
+    }
+
+    function getDiscipulasVisiveis() {
+      if (isMacroAdmin()) return db.discipulas;
+      const minhasCelulasIds = getCelulasVisiveis().map(c => normalizarId(c.id));
+      return db.discipulas.filter(d => d.lider_id != null && minhasCelulasIds.includes(normalizarId(d.lider_id)));
+    }
+
+    function atualizarInterfaceCompleta() {
+      renderDashboard();
+      renderPastasCelulas();
+      renderDiscipulas();
+      renderDesistencias();
+      if (isLiderG12OuSuperior()) renderTabelaAcessos();
+    }
+
+    // =========================================================================
+    // 5. NAVEGAÇÃO & MODAL
+    // =========================================================================
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    window.navegar = function(page) {
+      if (page === 'acessos' && !isLiderG12OuSuperior()) return;
+
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+      const el = document.getElementById('page-' + page);
+      if (el) el.classList.add('active');
+
+      const nav = document.querySelector(`.nav-item[data-page="${page}"]`);
       if (nav) nav.classList.add('active');
 
       const titles = {
@@ -1925,11 +2128,30 @@
       };
 
       document.getElementById('page-title').textContent = titles[page] || page;
-      if (page === 'aniversariantes') { document.getElementById('mes-aniversario').value = new Date().getMonth(); renderAniversariantes(); }
-      if (page === 'relatorios') { prepararFiltrosRelatorio(); aplicarFiltrosRelatorio(); }
+      if (page === 'aniversariantes') {
+        document.getElementById('mes-aniversario').value = new Date().getMonth();
+        renderAniversariantes();
+      }
+      if (page === 'relatorios') {
+        prepararFiltrosRelatorio();
+        aplicarFiltrosRelatorio();
+      }
       if (page === 'acessos') renderTabelaAcessos();
       document.getElementById('sidebar').classList.remove('open');
     };
+
+    function abrirModal(titulo, bodyHtml, footerHtml = '') {
+      document.getElementById('modal-title').textContent = titulo;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-footer').innerHTML = footerHtml || `<button type="button" class="btn btn-outline" onclick="fecharModal()">Fechar</button>`;
+      document.getElementById('modal').classList.add('active');
+    }
+
+    function fecharModal() {
+      document.getElementById('modal').classList.remove('active');
+      if (chartJornadaModal) { chartJornadaModal.destroy(); chartJornadaModal = null; }
+      if (chartSecundarioModal) { chartSecundarioModal.destroy(); chartSecundarioModal = null; }
+    }
 
     // =========================================================================
     // 6. DASHBOARD & ÁRVORE GERACIONAL
@@ -2034,12 +2256,12 @@
       const btn = document.getElementById('btn-ver-mais-' + id);
       if (el) {
         el.classList.toggle('open');
-        btn.textContent = el.classList.contains('open') ? '▲ Ocultar Detalhes' : '▼ Ver Integrantes / Ramificações';
+        if (btn) btn.textContent = el.classList.contains('open') ? '▲ Ocultar Detalhes' : '▼ Ver Integrantes / Ramificações';
       }
     }
 
     function renderAvatarArvore(fotoUrl, nome, isRoot = false) {
-      if (fotoUrl && fotoUrl.trim() !== '') {
+      if (fotoUrl && String(fotoUrl).trim() !== '') {
         return `<div class="tree-node-avatar"><img src="${fotoUrl}" alt="${nome}" /></div>`;
       }
       if (isRoot) {
@@ -2049,14 +2271,14 @@
     }
 
     function renderMiniLogoCelula(celula) {
-      if (celula && celula.foto_celula_url && celula.foto_celula_url.trim() !== '') {
+      if (celula && celula.foto_celula_url && String(celula.foto_celula_url).trim() !== '') {
         return `<img src="${celula.foto_celula_url}" alt="${celula.celular_que_lidera}" class="tree-mini-logo" />`;
       }
       return `<span class="tree-mini-logo" style="display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;">🏠</span>`;
     }
 
     function renderArvoreHTML() {
-      const lideresAtivas = db.lideres.filter(l => l.ativa);
+      const lideresAtivas = db.lideres.filter(l => l.ativa !== false);
       const root = getCelulaMacroRoot();
       if (!root) return '<p style="text-align:center;color:#999;">Nenhuma organização ativa.</p>';
 
@@ -2115,4 +2337,1126 @@
           <div class="sub-celula-item">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <div style="display:flex;align-items:center;gap:8px;">
-                ${renderMiniLogoCelula
+                ${renderMiniLogoCelula(cel)}
+                <div>
+                  <strong>${cel.celular_que_lidera || 'Célula'}</strong> • Líder: <strong>${cel.nome || '—'}</strong>
+                </div>
+              </div>
+              <span class="badge badge-dourado">${cel.geracao || 'Célula'}</span>
+            </div>
+            ${filhosHtml ? `<div style="margin-top:6px;padding-left:10px;border-left:2px solid var(--rosa-medio);">${filhosHtml}</div>` : ''}
+          </div>
+        `;
+      };
+
+      const renderCardG12 = (celG12) => {
+        const idsVisitados = new Set([normalizarId(celG12.id)]);
+        const discDiretas = m.discipulasUnicas.filter(d =>
+          mesmoId(d.lider_id, celG12.id) && normalizarNome(d.nome) !== normalizarNome(celG12.nome)
+        );
+        const filhasDiretas = lideresAtivas.filter(l =>
+          !isRegistroMacroOrganizacao(l) &&
+          mesmoId(l.parent_id, celG12.id) &&
+          !mesmoId(l.id, celG12.id)
+        );
+
+        const detalhesHtml = [
+          ...filhasDiretas.map(f => renderCelulaRamificada(f, idsVisitados)),
+          ...discDiretas.map(d => {
+            const celulasDisc = buscarCelulasDaPessoa(d.nome, celG12.id);
+            const celulasHtml = celulasDisc.map(cDisc => renderCelulaRamificada(cDisc, idsVisitados)).join('');
+            return `
+              <div class="sub-celula-item">
+                <div><strong>${d.nome}</strong> <span class="badge badge-rosa">${d.nivel_lideranca || 'Discípula'}</span></div>
+                ${celulasHtml}
+              </div>
+            `;
+          })
+        ].join('');
+
+        return `
+          <div class="tree-card-node">
+            <div class="tree-node-header">
+              ${renderAvatarArvore(celG12.foto_celula_url, celG12.nome)}
+              <div class="tree-node-info">
+                <h4>${celG12.celular_que_lidera || 'Célula'}</h4>
+                <span>Líder: <strong>${celG12.nome || '—'}</strong> • ${celG12.dia_horario || 'Horário a definir'}</span>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="badge badge-dourado">${celG12.geracao || 'G12'}</span>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-ver-mais-${celG12.id}" onclick="toggleSubCelulas('${celG12.id}')">▼ Ver Integrantes / Ramificações</button>
+            </div>
+            <div class="sub-celulas-container" id="sub-celulas-${celG12.id}">
+              ${detalhesHtml || '<p style="font-size:0.78rem;color:var(--cinza);">Nenhuma ramificação ou discípula vinculada ainda.</p>'}
+            </div>
+          </div>
+        `;
+      };
+
+      const rootHtml = `
+        <div class="tree-root-level">
+          <div class="tree-card-node root-card">
+            <div class="tree-node-header">
+              ${renderAvatarArvore(root.foto_celula_url, root.celular_que_lidera || root.nome, true)}
+              <div class="tree-node-info">
+                <h4>${root.celular_que_lidera || 'Macrocélula Aleluia'}</h4>
+                <span>Liderança: <strong>${root.nome || '—'}</strong> • ${root.geracao || 'Organização Macro'}</span>
+              </div>
+            </div>
+            <div class="macro-summary-pills">
+              <span class="macro-pill">🏠 Células: <strong>${m.numCelulas}</strong></span>
+              <span class="macro-pill">👑 Líderes: <strong>${m.totalLideres}</strong></span>
+              <span class="macro-pill">🌸 Discípulas: <strong>${m.totalDiscipulasCadastradas}</strong></span>
+              <span class="macro-pill">💧 Batizadas: <strong>${m.batizadas}</strong></span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const branchesHtml = g12CelulasAbertas.length
+        ? `<div class="tree-branch-grid">${g12CelulasAbertas.map(renderCardG12).join('')}</div>`
+        : '<div class="empty-state"><p>Nenhuma célula G12 / Aleluia cadastrada ainda.</p></div>';
+
+      return rootHtml + branchesHtml;
+    }
+
+    // =========================================================================
+    // 7. CÉLULAS & LIDERANÇA
+    // =========================================================================
+    function renderPastasCelulas() {
+      const container = document.getElementById('grid-pastas-celulas');
+      const celulas = getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c));
+
+      if (!celulas.length) {
+        container.innerHTML = '<div class="empty-state"><p>Nenhuma célula ativa encontrada para o seu escopo.</p></div>';
+        return;
+      }
+
+      container.innerHTML = celulas.map(cel => {
+        const qtdMembros = db.discipulas.filter(d => mesmoId(d.lider_id, cel.id)).length;
+        const podeGerir = podeGerenciarCelula(cel.id);
+        const iconeHtml = (cel.foto_celula_url && String(cel.foto_celula_url).trim() !== '')
+          ? `<img src="${cel.foto_celula_url}" alt="${cel.celular_que_lidera}" />`
+          : '🏠';
+
+        return `
+          <div class="celula-folder-card">
+            ${podeGerir ? `<button type="button" class="btn-baixa-x" title="Dar baixa / encerrar célula" onclick="abrirModalBaixaCelula('${cel.id}')">✕</button>` : ''}
+            <div class="folder-header">
+              <div class="folder-icon">${iconeHtml}</div>
+              <div class="folder-info">
+                <h3>${cel.celular_que_lidera || 'Célula'}</h3>
+                <p>Líder: <strong>${cel.nome || '—'}</strong></p>
+              </div>
+            </div>
+            <div class="folder-details">
+              <div><strong>Geração:</strong> ${cel.geracao || '—'}</div>
+              <div><strong>Horário:</strong> ${cel.dia_horario || 'A definir'}</div>
+              <div><strong>Local:</strong> ${cel.local || 'Não informado'}</div>
+            </div>
+            <div class="folder-meta">
+              <span>👥 <strong>${qtdMembros}</strong> cadastrada(s)</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="abrirModalIntegrantesCelula('${cel.id}')">Integrantes</button>
+                ${podeGerir ? `<button type="button" class="btn btn-rosa btn-sm" onclick="abrirModalLider('${cel.id}')">Editar</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function abrirModalLider(celulaId = null) {
+      tempFotoCelulaBase64 = "";
+      const existente = celulaId ? db.lideres.find(c => mesmoId(c.id, celulaId)) : null;
+      if (existente && existente.foto_celula_url) {
+        tempFotoCelulaBase64 = existente.foto_celula_url;
+      }
+
+      const paisDisponiveis = db.lideres.filter(l => l.ativa !== false && (!existente || !mesmoId(l.id, existente.id)));
+      const parentAtual = existente ? normalizarId(existente.parent_id) : normalizarId(getCelulaMacroRoot()?.id || '');
+
+      const bodyHtml = `
+        <form id="form-lider" onsubmit="salvarLider(event, ${existente ? `'${existente.id}'` : 'null'})">
+          <div class="form-row" style="margin-bottom:12px;">
+            <div class="form-field">
+              <label for="c-nome-celula">Nome da Célula *</label>
+              <input type="text" id="c-nome-celula" value="${existente?.celular_que_lidera || ''}" required />
+            </div>
+            <div class="form-field">
+              <label for="c-nome-lider">Nome da Líder *</label>
+              <input type="text" id="c-nome-lider" value="${existente?.nome || ''}" required />
+            </div>
+          </div>
+          <div class="form-row" style="margin-bottom:12px;">
+            <div class="form-field">
+              <label for="c-geracao">Geração / Nível</label>
+              <select id="c-geracao">
+                <option value="G12" ${(existente?.geracao || '') === 'G12' ? 'selected' : ''}>G12</option>
+                <option value="144" ${(existente?.geracao || '') === '144' ? 'selected' : ''}>144</option>
+                <option value="1728" ${(existente?.geracao || '') === '1728' ? 'selected' : ''}>1728</option>
+                <option value="20736" ${(existente?.geracao || '') === '20736' ? 'selected' : ''}>20736</option>
+                <option value="Célula" ${(existente?.geracao || '') === 'Célula' ? 'selected' : ''}>Célula</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="c-parent">Cobertura / Célula Pai</label>
+              <select id="c-parent">
+                <option value="">Sem vínculo superior</option>
+                ${paisDisponiveis.map(p => `<option value="${p.id}" ${mesmoId(p.id, parentAtual) ? 'selected' : ''}>${p.celular_que_lidera || p.nome} (${p.nome})</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="form-row" style="margin-bottom:12px;">
+            <div class="form-field">
+              <label for="c-horario">Dia e Horário</label>
+              <input type="text" id="c-horario" placeholder="Ex: Terça às 19h30" value="${existente?.dia_horario || ''}" />
+            </div>
+            <div class="form-field">
+              <label for="c-local">Bairro / Localidade</label>
+              <input type="text" id="c-local" placeholder="Ex: Pituba,Salvador" value="${existente?.local || ''}" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label>Logo / Foto da Célula</label>
+            <div class="file-upload-box">
+              <img id="preview-foto-celula" class="file-preview-thumb" src="${tempFotoCelulaBase64 || ''}" style="${tempFotoCelulaBase64 ? '' : 'display:none;'}" />
+              <input type="file" accept="image/*" onchange="processarArquivoFotoCelula(this)" />
+            </div>
+          </div>
+        </form>
+      `;
+
+      abrirModal(
+        existente ? `✏️ Editar Célula: ${existente.celular_que_lidera}` : '🏠 Abrir Nova Célula',
+        bodyHtml,
+        `<button type="button" class="btn btn-outline" onclick="fecharModal()">Cancelar</button>
+         <button type="submit" form="form-lider" class="btn btn-rosa">Salvar Célula</button>`
+      );
+    }
+
+    async function salvarLider(e, celulaId = null) {
+      e.preventDefault();
+      setSyncStatus('⏳ Salvando célula...', 'loading');
+
+      const existente = celulaId ? db.lideres.find(c => mesmoId(c.id, celulaId)) : null;
+      const parentVal = document.getElementById('c-parent').value;
+      const payload = {
+        celular_que_lidera: document.getElementById('c-nome-celula').value.trim(),
+        nome: document.getElementById('c-nome-lider').value.trim(),
+        geracao: document.getElementById('c-geracao').value,
+        parent_id: parentVal ? (Number.isFinite(Number(parentVal)) && String(Number(parentVal)) === parentVal ? Number(parentVal) : parentVal) : null,
+        dia_horario: document.getElementById('c-horario').value.trim(),
+        local: document.getElementById('c-local').value.trim(),
+        foto_celula_url: tempFotoCelulaBase64 || (existente?.foto_celula_url || ''),
+        ativa: true
+      };
+
+      if (existente) {
+        const { error } = await supabaseClient.from('lideres').update(payload).eq('id', existente.id);
+        if (error) {
+          setSyncStatus('🔴 Erro ao salvar', 'error');
+          alert('Erro ao atualizar célula: ' + error.message);
+          return;
+        }
+        Object.assign(existente, payload);
+      } else {
+        payload.id = gerarNovoId();
+        const { data, error } = await supabaseClient.from('lideres').insert(payload).select();
+        if (error) {
+          setSyncStatus('🔴 Erro ao salvar', 'error');
+          alert('Erro ao criar célula: ' + error.message);
+          return;
+        }
+        db.lideres.push((data && data[0]) || payload);
+      }
+
+      setSyncStatus('🟢 Supabase Conectado', 'online');
+      fecharModal();
+      atualizarInterfaceCompleta();
+    }
+
+    function abrirModalIntegrantesCelula(celulaId) {
+      const cel = db.lideres.find(c => mesmoId(c.id, celulaId));
+      const membros = db.discipulas.filter(d => mesmoId(d.lider_id, celulaId));
+      const html = membros.length
+        ? `<div class="table-wrap"><table><thead><tr><th>Foto</th><th>Nome</th><th>Telefone</th><th>Hierarquia</th></tr></thead><tbody>
+            ${membros.map(m => `<tr><td>${renderAvatarDisc(m.foto_url, m.nome)}</td><td><strong>${m.nome}</strong></td><td>${m.telefone || '—'}</td><td><span class="badge badge-rosa">${m.nivel_lideranca || 'Discípula'}</span></td></tr>`).join('')}
+          </tbody></table></div>`
+        : '<div class="empty-state"><p>Nenhuma discípula vinculada a esta célula.</p></div>';
+
+      abrirModal(`👥 Integrantes • ${cel?.celular_que_lidera || 'Célula'}`, html, `<button type="button" class="btn btn-outline" onclick="fecharModal()">Fechar</button>`);
+    }
+
+    function abrirModalBaixaCelula(celulaId) {
+      const cel = db.lideres.find(c => mesmoId(c.id, celulaId));
+      if (!cel) return;
+      const bodyHtml = `
+        <form id="form-baixa-celula" onsubmit="confirmarBaixaCelula(event, '${cel.id}')">
+          <p style="margin-bottom:12px;font-size:0.88rem;">Encerrar a célula <strong>${cel.celular_que_lidera}</strong> (Líder: <strong>${cel.nome}</strong>)?</p>
+          <div class="form-field">
+            <label for="motivo-baixa-cel">Motivo Pastoral da Baixa *</label>
+            <textarea id="motivo-baixa-cel" required placeholder="Descreva o motivo do encerramento..."></textarea>
+          </div>
+        </form>
+      `;
+      abrirModal('⚠️ Encerrar Célula', bodyHtml, `<button type="button" class="btn btn-outline" onclick="fecharModal()">Cancelar</button><button type="submit" form="form-baixa-celula" class="btn btn-danger-solid">Confirmar Baixa</button>`);
+    }
+
+    async function confirmarBaixaCelula(e, celulaId) {
+      e.preventDefault();
+      const cel = db.lideres.find(c => mesmoId(c.id, celulaId));
+      if (!cel) return;
+      const motivo = document.getElementById('motivo-baixa-cel').value.trim();
+
+      setSyncStatus('⏳ Registrando baixa...', 'loading');
+      const { error } = await supabaseClient.from('lideres').update({ ativa: false }).eq('id', cel.id);
+      if (error) {
+        setSyncStatus('🔴 Erro na baixa', 'error');
+        alert('Erro ao dar baixa na célula: ' + error.message);
+        return;
+      }
+      cel.ativa = false;
+
+      const reg = {
+        id: gerarNovoId(),
+        nome: cel.celular_que_lidera || cel.nome,
+        origem: cel.celular_que_lidera,
+        destino: 'Célula Encerrada (Baixa)',
+        data: new Date().toISOString().slice(0, 10),
+        motivo
+      };
+      await supabaseClient.from('desistencias').insert(reg);
+      db.desistencias.unshift(reg);
+
+      setSyncStatus('🟢 Supabase Conectado', 'online');
+      fecharModal();
+      atualizarInterfaceCompleta();
+    }
+
+    // =========================================================================
+    // 8. DISCÍPULAS & JORNADA ESPIRITUAL
+    // =========================================================================
+    function renderDiscipulas() {
+      const tbody = document.getElementById('tabela-discipulas');
+      const busca = normalizarNome(document.getElementById('busca-discipula')?.value || '');
+      const filtroHier = document.getElementById('filtro-hierarquia-discipulas')?.value || '';
+
+      const duplicadas = encontrarDiscipulasDuplicadas();
+      const alertaDiv = document.getElementById('alerta-duplicidades-container');
+      if (alertaDiv) {
+        alertaDiv.innerHTML = duplicadas.length
+          ? `<div class="duplicidade-banner"><span>⚠️ Foram encontrados <strong>${duplicadas.length}</strong> nome(s) repetido(s) no escopo visível.</span></div>`
+          : '';
+      }
+
+      const lista = getDiscipulasVisiveis().filter(d => {
+        if (busca && !normalizarNome(d.nome).includes(busca)) return false;
+        if (filtroHier && (d.nivel_lideranca || 'Discípula') !== filtroHier) return false;
+        return true;
+      });
+
+      if (!lista.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="empty-state">Nenhuma discípula encontrada.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = lista.map(d => {
+        const cel = db.lideres.find(l => mesmoId(l.id, d.lider_id));
+        const bat = isBatizadaRegistro(d);
+        const podeEditar = Boolean(usuarioLogado?.pode_editar_discipulas) && podeGerenciarCelula(d.lider_id);
+
+        return `
+          <tr>
+            <td>${renderAvatarDisc(d.foto_url, d.nome)}</td>
+            <td>
+              <div><strong>${d.nome}</strong></div>
+              <div style="font-size:0.76rem;color:var(--cinza);">${d.telefone || 'Sem telefone'}</div>
+            </td>
+            <td>${cel ? cel.celular_que_lidera : '—'}</td>
+            <td><span class="badge badge-rosa">${d.nivel_lideranca || 'Discípula'}</span></td>
+            <td>
+              <span class="badge ${d.assidua === 'Sim' ? 'badge-success' : 'badge-warning'}">${d.assidua === 'Sim' ? 'Assídua' : 'Não assídua'}</span>
+              <div style="font-size:0.72rem;color:var(--cinza);margin-top:2px;">Culto: ${d.culto_regular || 'Não'}</div>
+            </td>
+            <td><span class="badge ${bat ? 'badge-info' : 'badge-danger'}">${bat ? 'Sim' : 'Não'}</span></td>
+            <td>
+              <div style="font-size:0.76rem;">UV: <strong>${d.uv || 'Não'}</strong></div>
+              <div style="font-size:0.76rem;">Reencontro: <strong>${d.reencontro || 'Não'}</strong></div>
+            </td>
+            <td>
+              <div style="font-size:0.76rem;">CD: <strong>${d.cd || 'Ainda não fez'}</strong></div>
+              <div style="font-size:0.72rem;color:var(--cinza);">Formatura: ${d.formatura_cd || 'Não'}</div>
+            </td>
+            <td>
+              ${podeEditar ? `<button type="button" class="btn btn-outline btn-sm" onclick="abrirModalDiscipula('${d.id}')">Editar</button>` : '—'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function abrirModalDiscipula(discipulaId = null) {
+      tempFotoDiscipulaBase64 = "";
+      const existente = discipulaId ? db.discipulas.find(d => mesmoId(d.id, discipulaId)) : null;
+      if (existente && existente.foto_url) {
+        tempFotoDiscipulaBase64 = existente.foto_url;
+      }
+
+      const celulasOpcoes = getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c));
+      const celulaSelecionada = existente ? existente.lider_id : (celulasOpcoes[0]?.id || '');
+
+      const bodyHtml = `
+        <form id="form-discipula" onsubmit="salvarDiscipula(event, ${existente ? `'${existente.id}'` : 'null'})">
+          <div class="form-row" style="margin-bottom:12px;">
+            <div class="form-field">
+              <label for="f-nome">Nome Completo *</label>
+              <input type="text" id="f-nome" value="${existente?.nome || ''}" required />
+            </div>
+            <div class="form-field">
+              <label for="f-telefone">Telefone / WhatsApp</label>
+              <input type="text" id="f-telefone" oninput="mascaraTelefone(this)" value="${existente?.telefone || ''}" placeholder="(71) 99999-9999" />
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom:12px;">
+            <div class="form-field">
+              <label for="f-celula">Célula *</label>
+              <select id="f-celula" required>
+                ${celulasOpcoes.map(c => `<option value="${c.id}" ${mesmoId(c.id, celulaSelecionada) ? 'selected' : ''}>${c.celular_que_lidera} (${c.nome})</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="f-hierarquia">Hierarquia / Cargo</label>
+              <select id="f-hierarquia">
+                <option value="Discípula" ${(existente?.nivel_lideranca || 'Discípula') === 'Discípula' ? 'selected' : ''}>Discípula</option>
+                <option value="G12" ${existente?.nivel_lideranca === 'G12' ? 'selected' : ''}>G12</option>
+                <option value="144" ${existente?.nivel_lideranca === '144' ? 'selected' : ''}>144</option>
+                <option value="1728" ${existente?.nivel_lideranca === '1728' ? 'selected' : ''}>1728</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom:12px;">
+            <div class="form-field">
+              <label for="f-municipio">Município</label>
+              <select id="f-municipio" onchange="atualizarBairrosPorMunicipio()">
+                <option value="">Selecione...</option>
+                <option value="Salvador">Salvador</option>
+                <option value="Lauro de Freitas">Lauro de Freitas</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+            <div class="form-field" id="box-bairro-select">
+              <label for="f-bairro">Bairro</label>
+              <select id="f-bairro"></select>
+            </div>
+          </div>
+
+          <div class="form-row" id="box-bairro-outros" style="display:none;margin-bottom:12px;">
+            <div class="form-field">
+              <label for="f-municipio-outros">Outro Município</label>
+              <input type="text" id="f-municipio-outros" />
+            </div>
+            <div class="form-field">
+              <label for="f-bairro-outros">Outro Bairro</label>
+              <input type="text" id="f-bairro-outros" />
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom:12px;">
+            <div class="form-field">
+              <label for="f-nascimento">Data de Nascimento</label>
+              <input type="date" id="f-nascimento" value="${(existente?.data_nascimento || '').slice(0, 10)}" />
+            </div>
+            <div class="form-field">
+              <label for="f-batizada">Batizada nas Águas?</label>
+              <select id="f-batizada">
+                <option value="Sim" ${isBatizadaRegistro(existente) ? 'selected' : ''}>Sim</option>
+                <option value="Não" ${!isBatizadaRegistro(existente) ? 'selected' : ''}>Não</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="f-assidua">Assídua na Célula?</label>
+              <select id="f-assidua">
+                <option value="Sim" ${(existente?.assidua || 'Sim') === 'Sim' ? 'selected' : ''}>Sim</option>
+                <option value="Não" ${existente?.assidua === 'Não' ? 'selected' : ''}>Não</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="f-culto">Culto Regular?</label>
+              <select id="f-culto">
+                <option value="Sim" ${(existente?.culto_regular || 'Sim') === 'Sim' ? 'selected' : ''}>Sim</option>
+                <option value="Não" ${existente?.culto_regular === 'Não' ? 'selected' : ''}>Não</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom:12px;">
+            <div class="form-field">
+              <label for="f-uv">UV Concluída?</label>
+              <select id="f-uv">
+                <option value="Não" ${(existente?.uv || 'Não') === 'Não' ? 'selected' : ''}>Não</option>
+                <option value="Sim" ${existente?.uv === 'Sim' ? 'selected' : ''}>Sim</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="f-reencontro">Reencontro?</label>
+              <select id="f-reencontro">
+                <option value="Não" ${(existente?.reencontro || 'Não') === 'Não' ? 'selected' : ''}>Não</option>
+                <option value="Sim" ${existente?.reencontro === 'Sim' ? 'selected' : ''}>Sim</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="f-cd">Capacitação Destino (CD)</label>
+              <select id="f-cd">
+                <option value="Ainda não fez" ${(!existente?.cd || existente?.cd === 'Ainda não fez') ? 'selected' : ''}>Ainda não fez</option>
+                <option value="Nível 1" ${existente?.cd === 'Nível 1' ? 'selected' : ''}>Nível 1</option>
+                <option value="Nível 2" ${existente?.cd === 'Nível 2' ? 'selected' : ''}>Nível 2</option>
+                <option value="Nível 3" ${existente?.cd === 'Nível 3' ? 'selected' : ''}>Nível 3</option>
+                <option value="Concluído" ${existente?.cd === 'Concluído' ? 'selected' : ''}>Concluído</option>
+                <option value="Desistiu" ${existente?.cd === 'Desistiu' ? 'selected' : ''}>Desistiu</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="f-formatura">Formatura CD?</label>
+              <select id="f-formatura">
+                <option value="Não" ${(existente?.formatura_cd || 'Não') === 'Não' ? 'selected' : ''}>Não</option>
+                <option value="Sim" ${existente?.formatura_cd === 'Sim' ? 'selected' : ''}>Sim</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>Foto da Discípula</label>
+            <div class="file-upload-box">
+              <img id="preview-foto-discipula" class="file-preview-thumb" src="${tempFotoDiscipulaBase64 || ''}" style="${tempFotoDiscipulaBase64 ? '' : 'display:none;'}" />
+              <input type="file" accept="image/*" onchange="processarArquivoFotoDiscipula(this)" />
+            </div>
+          </div>
+        </form>
+      `;
+
+      abrirModal(
+        existente ? `✏️ Editar Discípula: ${existente.nome}` : '🌸 Cadastrar Nova Discípula',
+        bodyHtml,
+        `<button type="button" class="btn btn-outline" onclick="fecharModal()">Cancelar</button>
+         <button type="submit" form="form-discipula" class="btn btn-rosa">Salvar Discípula</button>`
+      );
+
+      atualizarBairrosPorMunicipio();
+      if (existente?.endereco) preencherMunicipioBairroDoEndereco(existente.endereco);
+    }
+
+    async function salvarDiscipula(e, discipulaId = null) {
+      e.preventDefault();
+      setSyncStatus('⏳ Salvando discípula...', 'loading');
+
+      const existente = discipulaId ? db.discipulas.find(d => mesmoId(d.id, discipulaId)) : null;
+      const celIdEscolhida = document.getElementById('f-celula').value;
+      const batizadaVal = document.getElementById('f-batizada').value === 'Sim';
+
+      const payload = {
+        nome: document.getElementById('f-nome').value.trim(),
+        telefone: document.getElementById('f-telefone').value.trim(),
+        lider_id: resolverValorIdSupabase(celIdEscolhida, existente),
+        nivel_lideranca: document.getElementById('f-hierarquia').value,
+        endereco: montarEnderecoCompleto() || (existente?.endereco || ''),
+        data_nascimento: document.getElementById('f-nascimento').value || null,
+        batizada: batizadaVal,
+        assidua: document.getElementById('f-assidua').value,
+        culto_regular: document.getElementById('f-culto').value,
+        uv: document.getElementById('f-uv').value,
+        reencontro: document.getElementById('f-reencontro').value,
+        cd: document.getElementById('f-cd').value,
+        formatura_cd: document.getElementById('f-formatura').value,
+        foto_url: tempFotoDiscipulaBase64 || (existente?.foto_url || '')
+      };
+
+      if (existente) {
+        const { error } = await supabaseClient.from('discipulas').update(payload).eq('id', existente.id);
+        if (error) {
+          setSyncStatus('🔴 Erro ao salvar', 'error');
+          alert('Erro ao atualizar discípula: ' + error.message);
+          return;
+        }
+        Object.assign(existente, payload);
+      } else {
+        payload.id = gerarNovoId();
+        payload.data_cadastro = new Date().toISOString().slice(0, 10);
+        const { data, error } = await supabaseClient.from('discipulas').insert(payload).select();
+        if (error) {
+          setSyncStatus('🔴 Erro ao salvar', 'error');
+          alert('Erro ao cadastrar discípula: ' + error.message);
+          return;
+        }
+        db.discipulas.push((data && data[0]) || payload);
+      }
+
+      setSyncStatus('🟢 Supabase Conectado', 'online');
+      fecharModal();
+      atualizarInterfaceCompleta();
+    }
+
+    // =========================================================================
+    // 9. MOVIMENTAÇÕES & ANIVERSARIANTES
+    // =========================================================================
+    function renderDesistencias() {
+      const tbody = document.getElementById('tabela-desistencias');
+      if (!db.desistencias.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Nenhuma movimentação ou baixa registrada.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = db.desistencias.map(item => `
+        <tr>
+          <td><strong>${item.nome || '—'}</strong></td>
+          <td>${item.origem || '—'}</td>
+          <td><span class="badge badge-info">${item.destino || '—'}</span></td>
+          <td>${item.data || '—'}</td>
+          <td>${item.motivo || '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function abrirModalDesistencia() {
+      const discipulas = getDiscipulasVisiveis();
+      const celulas = getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c));
+      const bodyHtml = `
+        <form id="form-movimentacao" onsubmit="salvarMovimentacao(event)">
+          <div class="form-field" style="margin-bottom:12px;">
+            <label for="m-discipula">Discípula *</label>
+            <select id="m-discipula" required>
+              ${discipulas.map(d => `<option value="${d.id}">${d.nome}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-field" style="margin-bottom:12px;">
+            <label for="m-destino">Célula Destino *</label>
+            <select id="m-destino" required>
+              ${celulas.map(c => `<option value="${c.id}">${c.celular_que_lidera} (${c.nome})</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="m-motivo">Motivo Pastoral *</label>
+            <textarea id="m-motivo" required placeholder="Informe o motivo da transferência ou movimentação..."></textarea>
+          </div>
+        </form>
+      `;
+      abrirModal('🔄 Transferir Discípula entre Células', bodyHtml, `<button type="button" class="btn btn-outline" onclick="fecharModal()">Cancelar</button><button type="submit" form="form-movimentacao" class="btn btn-rosa">Confirmar Transferência</button>`);
+    }
+
+    async function salvarMovimentacao(e) {
+      e.preventDefault();
+      const discId = document.getElementById('m-discipula').value;
+      const destId = document.getElementById('m-destino').value;
+      const motivo = document.getElementById('m-motivo').value.trim();
+
+      const disc = db.discipulas.find(d => mesmoId(d.id, discId));
+      const celOrigem = db.lideres.find(c => mesmoId(c.id, disc?.lider_id));
+      const celDestino = db.lideres.find(c => mesmoId(c.id, destId));
+      if (!disc || !celDestino) return;
+
+      setSyncStatus('⏳ Transferindo...', 'loading');
+      const novoLiderId = resolverValorIdSupabase(celDestino.id, disc);
+      const { error } = await supabaseClient.from('discipulas').update({ lider_id: novoLiderId }).eq('id', disc.id);
+      if (error) {
+        setSyncStatus('🔴 Erro na transferência', 'error');
+        alert('Erro ao transferir discípula: ' + error.message);
+        return;
+      }
+      disc.lider_id = novoLiderId;
+
+      const reg = {
+        id: gerarNovoId(),
+        nome: disc.nome,
+        origem: celOrigem ? celOrigem.celular_que_lidera : 'Não informada',
+        destino: celDestino.celular_que_lidera,
+        data: new Date().toISOString().slice(0, 10),
+        motivo
+      };
+      await supabaseClient.from('desistencias').insert(reg);
+      db.desistencias.unshift(reg);
+
+      setSyncStatus('🟢 Supabase Conectado', 'online');
+      fecharModal();
+      atualizarInterfaceCompleta();
+    }
+
+    function renderAniversariantes() {
+      const mes = Number(document.getElementById('mes-aniversario')?.value ?? new Date().getMonth());
+      const container = document.getElementById('lista-aniversariantes');
+
+      const aniversariantes = getDiscipulasUnicasVisiveis().filter(d => {
+        if (!d.data_nascimento) return false;
+        const partes = String(d.data_nascimento).slice(0, 10).split('-');
+        if (partes.length < 3) return false;
+        return (Number(partes[1]) - 1) === mes;
+      });
+
+      if (!aniversariantes.length) {
+        container.innerHTML = '<div class="empty-state"><p>Nenhuma aniversariante cadastrada neste mês.</p></div>';
+        return;
+      }
+
+      container.innerHTML = aniversariantes.map(d => {
+        const dia = String(d.data_nascimento).slice(8, 10);
+        const foneLimpo = (d.telefone || '').replace(/\D/g, '');
+        const msg = encodeURIComponent(`Graça e paz, ${d.nome}! Que Deus abençoe abundantemente o seu novo ano de vida! 🌸🎂`);
+        const linkZap = foneLimpo ? `https://wa.me/55${foneLimpo}?text=${msg}` : '';
+
+        return `
+          <div class="bday-card">
+            <div style="display:flex;align-items:center;gap:12px;">
+              ${renderAvatarDisc(d.foto_url, d.nome)}
+              <div>
+                <strong>${d.nome}</strong>
+                <div style="font-size:0.78rem;color:var(--cinza);">Dia ${dia} • ${d.telefone || 'Sem telefone'}</div>
+              </div>
+            </div>
+            ${linkZap ? `<a href="${linkZap}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">💬 Enviar Parabéns</a>` : '<span class="badge badge-cinza">Sem WhatsApp</span>'}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 10. RELATÓRIOS, FILTROS & GRÁFICOS
+    // =========================================================================
+    function toggleBlocoRelatorio(bloco) {
+      estadoBlocosRelatorio[bloco] = !estadoBlocosRelatorio[bloco];
+      const corpo = document.getElementById('corpo-' + bloco);
+      const btn = document.getElementById('btn-olho-' + bloco);
+      if (corpo) corpo.classList.toggle('oculto', !estadoBlocosRelatorio[bloco]);
+      if (btn) {
+        btn.classList.toggle('oculto', !estadoBlocosRelatorio[bloco]);
+        btn.textContent = estadoBlocosRelatorio[bloco] ? '👁️ Ocultar' : '👁️ Mostrar';
+      }
+    }
+
+    function prepararFiltrosRelatorio() {
+      const selLider = document.getElementById('filtro-lider');
+      const selBairro = document.getElementById('filtro-bairro');
+
+      const celulas = getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c));
+      selLider.innerHTML = '<option value="">Todas as Células</option>' +
+        celulas.map(c => `<option value="${c.id}">${c.celular_que_lidera} (${c.nome})</option>`).join('');
+
+      const localidades = new Set();
+      getDiscipulasUnicasVisiveis().forEach(d => {
+        const loc = obterLocalidadeDiscipula(d);
+        if (loc && loc !== 'Não informado') localidades.add(loc);
+      });
+      celulas.forEach(c => {
+        if (c.local) localidades.add(extrairBairroEMunicipio(c.local));
+      });
+
+      selBairro.innerHTML = '<option value="">Todos os Bairros / Municípios</option>' +
+        Array.from(localidades).sort().map(loc => `<option value="${loc}">${loc}</option>`).join('');
+    }
+
+    function limparQuestionarioRelatorio() {
+      document.getElementById('filtro-lider').value = '';
+      document.getElementById('filtro-bairro').value = '';
+      document.getElementById('filtro-hierarquia').value = '';
+      document.getElementById('filtro-pendencia').value = '';
+      document.getElementById('filtro-data-inicio').value = '';
+      document.getElementById('filtro-data-fim').value = '';
+      document.getElementById('filtro-modo-lista').value = 'resumo-apenas';
+      aplicarFiltrosRelatorio();
+    }
+
+    function obterDadosFiltradosRelatorio() {
+      const celId = document.getElementById('filtro-lider')?.value || '';
+      const bairro = document.getElementById('filtro-bairro')?.value || '';
+      const hier = document.getElementById('filtro-hierarquia')?.value || '';
+      const pend = document.getElementById('filtro-pendencia')?.value || '';
+      const dtIni = document.getElementById('filtro-data-inicio')?.value || '';
+      const dtFim = document.getElementById('filtro-data-fim')?.value || '';
+
+      let disc = getDiscipulasUnicasVisiveis().filter(d => {
+        if (celId && !mesmoId(d.lider_id, celId)) return false;
+        if (bairro && obterLocalidadeDiscipula(d) !== bairro) return false;
+        if (hier === 'apenas-lideres' && !isCargoLider(d.nivel_lideranca)) return false;
+        if (hier && hier !== 'apenas-lideres' && (d.nivel_lideranca || 'Discípula') !== hier) return false;
+        if (!estaNoPeriodo(obterDataCadastroDiscipula(d), dtIni, dtFim)) return false;
+
+        if (pend === 'batizada') return isBatizadaRegistro(d);
+        if (pend === 'nao-batizada') return !isBatizadaRegistro(d);
+        if (pend === 'com-uv') return d.uv === 'Sim';
+        if (pend === 'sem-uv') return d.uv !== 'Sim';
+        if (pend === 'com-reencontro') return d.reencontro === 'Sim';
+        if (pend === 'cd-ainda-nao') return !d.cd || d.cd === 'Ainda não fez';
+        if (pend === 'cd-1') return d.cd === 'Nível 1';
+        if (pend === 'cd-2') return d.cd === 'Nível 2';
+        if (pend === 'cd-3') return d.cd === 'Nível 3';
+        if (pend === 'cd-concluido') return d.cd === 'Concluído';
+        if (pend === 'cd-desistiu') return d.cd === 'Desistiu';
+        if (pend === 'cd-formatura-sim') return d.formatura_cd === 'Sim';
+        if (pend === 'cd-formatura-nao') return d.formatura_cd !== 'Sim';
+        if (pend === 'assidua') return d.assidua === 'Sim';
+        if (pend === 'nao-assidua') return d.assidua !== 'Sim';
+        if (pend === 'culto-sim') return d.culto_regular === 'Sim';
+        if (pend === 'culto-nao') return d.culto_regular !== 'Sim';
+        return true;
+      });
+
+      const celulas = getCelulasVisiveis().filter(c => {
+        if (isRegistroMacroOrganizacao(c)) return false;
+        if (celId && !mesmoId(c.id, celId)) return false;
+        if (bairro && extrairBairroEMunicipio(c.local) !== bairro) return false;
+        return true;
+      });
+
+      return { disc, celulas, pend, bairro, celId };
+    }
+
+    function aplicarFiltrosRelatorio() {
+      const { disc, celulas, pend } = obterDadosFiltradosRelatorio();
+
+      const totalDisc = disc.length;
+      const batizadas = disc.filter(d => isBatizadaRegistro(d)).length;
+      const naoBatizadas = totalDisc - batizadas;
+      const uvSim = disc.filter(d => d.uv === 'Sim').length;
+      const cdConcl = disc.filter(d => d.cd === 'Concluído').length;
+
+      document.getElementById('relatorio-resumo-indicadores').innerHTML = `
+        <div class="rel-mini-card dourado"><div class="r-label">Células no Recorte</div><div class="r-val">${celulas.length}</div></div>
+        <div class="rel-mini-card"><div class="r-label">Discípulas Filtradas</div><div class="r-val">${totalDisc}</div></div>
+        <div class="rel-mini-card verde"><div class="r-label">Batizadas</div><div class="r-val">${batizadas}</div></div>
+        <div class="rel-mini-card vermelho"><div class="r-label">Não Batizadas</div><div class="r-val">${naoBatizadas}</div></div>
+        <div class="rel-mini-card"><div class="r-label">UV Concluídas</div><div class="r-val">${uvSim}</div></div>
+        <div class="rel-mini-card dourado"><div class="r-label">CD Concluídos</div><div class="r-val">${cdConcl}</div></div>
+      `;
+
+      renderGraficosRelatorio(disc, celulas, pend);
+      renderListaRelatorio(disc, celulas, pend);
+    }
+
+    function renderGraficosRelatorio(disc, celulas, pend) {
+      const ctx1 = document.getElementById('grafico-jornada-tela');
+      const ctx2 = document.getElementById('grafico-secundario-tela');
+      if (!ctx1 || !ctx2 || typeof Chart === 'undefined') return;
+
+      if (chartJornadaTela) chartJornadaTela.destroy();
+      if (chartSecundarioTela) chartSecundarioTela.destroy();
+
+      const bat = disc.filter(d => isBatizadaRegistro(d)).length;
+      const uv = disc.filter(d => d.uv === 'Sim').length;
+      const rec = disc.filter(d => d.reencontro === 'Sim').length;
+      const cd = disc.filter(d => d.cd === 'Concluído').length;
+
+      chartJornadaTela = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: ['Batizadas', 'UV Concluída', 'Reencontro', 'CD Concluído'],
+          datasets: [{
+            label: 'Quantidade',
+            data: [bat, uv, rec, cd],
+            backgroundColor: ['#D0397C', '#1E63B5', '#D4AF37', '#16A34A'],
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      const mapaBairros = new Map();
+      disc.forEach(d => {
+        const loc = obterLocalidadeDiscipula(d);
+        mapaBairros.set(loc, (mapaBairros.get(loc) || 0) + 1);
+      });
+      const labelsB = Array.from(mapaBairros.keys()).slice(0, 6);
+      const valsB = labelsB.map(k => mapaBairros.get(k));
+
+      document.getElementById('titulo-grafico-secundario-tela').textContent =
+        pend === 'celulas-por-bairro' ? '📈 Células por Localidade' : '📈 Discípulas por Localidade (Top 6)';
+
+      chartSecundarioTela = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: labelsB.length ? labelsB : ['Sem dados'],
+          datasets: [{
+            data: valsB.length ? valsB : [1],
+            backgroundColor: ['#D0397C', '#D4AF37', '#1E63B5', '#16A34A', '#9333EA', '#F97316']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    function renderListaRelatorio(disc, celulas, pend) {
+      const container = document.getElementById('resultado-relatorio');
+      const modo = document.getElementById('filtro-modo-lista')?.value || 'resumo-apenas';
+
+      if (pend === 'celulas-fechadas') {
+        const fechadas = db.lideres.filter(l => l.ativa === false && !isRegistroMacroOrganizacao(l));
+        container.innerHTML = fechadas.length
+          ? `<div class="table-wrap"><table><thead><tr><th>Célula</th><th>Líder</th><th>Local</th></tr></thead><tbody>${fechadas.map(f => `<tr><td><strong>${f.celular_que_lidera}</strong></td><td>${f.nome}</td><td>${f.local || '—'}</td></tr>`).join('')}</tbody></table></div>`
+          : '<div class="empty-state"><p>Nenhuma célula fechada registrada.</p></div>';
+        return;
+      }
+
+      if (modo === 'resumo-apenas' && !pend.includes('bairro')) {
+        container.innerHTML = '<p style="font-size:0.82rem;color:var(--cinza);">Selecione um modo de lista acima ou escolha um recorte por bairro/célula para exibir a relação nominal.</p>';
+        return;
+      }
+
+      if (pend === 'qtd-discipulas-bairro' || pend === 'celulas-por-bairro' || modo === 'por-bairro' || pend === 'lista-discipulas-bairro') {
+        const grupos = new Map();
+        disc.forEach(d => {
+          const loc = obterLocalidadeDiscipula(d);
+          if (!grupos.has(loc)) grupos.set(loc, []);
+          grupos.get(loc).push(d);
+        });
+        if (!grupos.size) {
+          container.innerHTML = '<div class="empty-state"><p>Nenhum registro para os filtros selecionados.</p></div>';
+          return;
+        }
+        container.innerHTML = Array.from(grupos.entries()).map(([loc, arr]) => `
+          <div class="grupo-bairro-header"><span>📍 ${loc}</span><span>${arr.length} discípula(s)</span></div>
+          ${pend === 'qtd-discipulas-bairro' ? '' : `<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Hierarquia</th><th>CD</th></tr></thead><tbody>${arr.map(x => `<tr><td><strong>${x.nome}</strong></td><td>${x.telefone || '—'}</td><td>${x.nivel_lideranca || 'Discípula'}</td><td>${x.cd || 'Ainda não fez'}</td></tr>`).join('')}</tbody></table></div>`}
+        `).join('');
+        return;
+      }
+
+      const listaFinal = modo === 'so-lideres'
+        ? disc.filter(d => isCargoLider(d.nivel_lideranca))
+        : (modo === 'so-discipulas' ? disc.filter(d => !isCargoLider(d.nivel_lideranca)) : disc);
+
+      if (!listaFinal.length) {
+        container.innerHTML = '<div class="empty-state"><p>Nenhuma discípula encontrada para este recorte.</p></div>';
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Célula</th><th>Hierarquia</th><th>Batizada</th><th>CD</th></tr></thead><tbody>
+          ${listaFinal.map(d => {
+            const c = db.lideres.find(l => mesmoId(l.id, d.lider_id));
+            return `<tr><td><strong>${d.nome}</strong></td><td>${d.telefone || '—'}</td><td>${c ? c.celular_que_lidera : '—'}</td><td>${d.nivel_lideranca || 'Discípula'}</td><td>${isBatizadaRegistro(d) ? 'Sim' : 'Não'}</td><td>${d.cd || 'Ainda não fez'}</td></tr>`;
+          }).join('')}
+        </tbody></table></div>
+      `;
+    }
+
+    function abrirModalRelatorioOficial() {
+      const { disc, celulas } = obterDadosFiltradosRelatorio();
+      const bat = disc.filter(d => isBatizadaRegistro(d)).length;
+      const naoBat = disc.length - bat;
+      const uv = disc.filter(d => d.uv === 'Sim').length;
+
+      const htmlDoc = `
+        <div id="documento-oficial-pdf" class="doc-oficial-container">
+          <div class="doc-oficial-header">
+            <div class="doc-oficial-header-left">
+              <img src="logo-macrocelula.png" alt="Logo" class="doc-oficial-logo" onerror="this.style.display='none'" />
+              <div class="doc-oficial-title">
+                <h2>Macrocélula Aleluia • Relatório Oficial</h2>
+                <p>PIBB Ministério Mulheres de Fé</p>
+              </div>
+            </div>
+            <div class="doc-oficial-meta">
+              <div>Emitido em: <strong>${new Date().toLocaleDateString('pt-BR')}</strong></div>
+              <div>Responsável: <strong>${usuarioLogado?.nome || 'Liderança'}</strong></div>
+            </div>
+          </div>
+
+          <div class="doc-cards-grid">
+            <div class="doc-stat-card gold"><div class="d-lbl">Células</div><div class="d-num">${celulas.length}</div></div>
+            <div class="doc-stat-card"><div class="d-lbl">Discípulas</div><div class="d-num">${disc.length}</div></div>
+            <div class="doc-stat-card green"><div class="d-lbl">Batizadas</div><div class="d-num">${bat}</div></div>
+            <div class="doc-stat-card red"><div class="d-lbl">Não Batizadas</div><div class="d-num">${naoBat}</div></div>
+            <div class="doc-stat-card"><div class="d-lbl">UV Concluídas</div><div class="d-num">${uv}</div></div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nome</th><th>Telefone</th><th>Batizada</th><th>UV</th><th>CD</th></tr></thead>
+              <tbody>
+                ${disc.map(d => `<tr><td>${d.nome}</td><td>${d.telefone || '—'}</td><td>${isBatizadaRegistro(d) ? 'Sim' : 'Não'}</td><td>${d.uv || 'Não'}</td><td>${d.cd || 'Ainda não fez'}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      abrirModal(
+        '📄 Relatório Oficial',
+        htmlDoc,
+        `<button type="button" class="btn btn-outline" onclick="fecharModal()">Fechar</button>
+         <button type="button" class="btn btn-rosa" onclick="baixarRelatorioPDF()">⬇️ Baixar PDF</button>`
+      );
+    }
+
+    function baixarRelatorioPDF() {
+      const el = document.getElementById('documento-oficial-pdf');
+      if (!el || typeof html2pdf === 'undefined') return;
+      html2pdf().from(el).set({
+        margin: 10,
+        filename: `relatorio-macrocelula-${new Date().toISOString().slice(0, 10)}.pdf`,
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      }).save();
+    }
+
+    // =========================================================================
+    // 11. CONTROLE DE ACESSOS & DOMÍNIO
+    // =========================================================================
+    function renderTabelaAcessos() {
+      const listaPerfis = document.getElementById('lista-perfis-lideranca');
+      if (listaPerfis) {
+        listaPerfis.innerHTML = db.perfisLideranca.length
+          ? db.perfisLideranca.map(p => `<span class="badge badge-dourado">${p.nome} (Nível ${p.nivel || 1})</span>`).join('')
+          : '<span class="badge badge-cinza">Padrão G12 / 144 / 1728</span>';
+      }
+
+      const tbody = document.getElementById('tabela-acessos');
+      const usuariosVisiveis = isMacroAdmin()
+        ? db.usuarios
+        : db.usuarios.filter(u => u.perfil_id !== 'MACRO');
+
+      if (!usuariosVisiveis.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Nenhum acesso encontrado.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = usuariosVisiveis.map(u => {
+        const perms = [];
+        if (u.pode_criar_celula) perms.push('Criar Célula');
+        if (u.pode_editar_discipulas) perms.push('Editar Discípulas');
+        if (u.pode_gerenciar_acessos) perms.push('Gerenciar Acessos');
+
+        return `
+          <tr>
+            <td><strong>${u.nome}</strong></td>
+            <td>${u.login}</td>
+            <td><code>${u.senha || '••••'}</code></td>
+            <td><span class="badge badge-rosa">${u.perfil_nome || u.perfil_id || 'Liderança'}</span></td>
+            <td>${perms.length ? perms.map(p => `<span class="badge badge-cinza" style="margin-right:4px;">${p}</span>`).join('') : 'Visualização'}</td>
+            <td>
+              ${isMacroAdmin() && u.perfil_id !== 'MACRO' ? `<button type="button" class="btn btn-danger btn-sm" onclick="excluirAcesso('${u.id}')">Excluir</button>` : '—'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function abrirModalNovoPerfilLideranca() {
+      const bodyHtml = `
+        <form id="form-perfil-lid" onsubmit="salvarPerfilLideranca(event)">
+          <div class="form-field" style="margin-bottom:12px;">
+            <label for="p-nome">Nome do Perfil (Ex: Liderança 144) *</label>
+            <input type="text" id="p-nome" required />
+          </div>
+          <div class="form-field">
+            <label for="p-nivel">Nível Hierárquico (Número)</label>
+            <input type="number" id="p-nivel" value="2" min="1" max="99" />
+          </div>
+        </form>
+      `;
+      abrirModal('✨ Criar Novo Perfil de Liderança', bodyHtml, `<button type="button" class="btn btn-outline" onclick="fecharModal()">Cancelar</button><button type="submit" form="form-perfil-lid" class="btn btn-dourado">Salvar Perfil</button>`);
+    }
+
+    async function salvarPerfilLideranca(e) {
+      e.preventDefault();
+      const nome = document.getElementById('p-nome').value.trim();
+      const nivel = Number(document.getElementById('p-nivel').value) || 2;
+      const novoPerfil = {
+        id: nome.toUpperCase().replace(/\s+/g, '_') + '_' + Date.now(),
+        nome,
+        nivel
+      };
+
+      setSyncStatus('⏳ Salvando perfil...', 'loading');
+      const { error } = await supabaseClient.from('perfis_lideranca').insert(novoPerfil);
+      if (error) {
+        setSyncStatus('🔴 Erro ao salvar perfil', 'error');
+        alert('Erro ao salvar perfil: ' + error.message);
+        return;
+      }
+      db.perfisLideranca.push(novoPerfil);
+      setSyncStatus('🟢 Supabase Conectado', 'online');
+      fecharModal();
+      renderTabelaAcessos();
+    }
+
+    function abrirModalAcesso() {
+      const bodyHtml = `
+        <form id="form-acesso" onsubmit="salvarAcesso(event)">
+          <div class="form-row" style="margin-bottom:12px;">
+            <div class="form-field">
+              <label for="a-nome">Nome da Líder / Discípula *</label>
+              <input type="text" id="a-nome" required />
+            </div>
+            <div class="form-field">
+              <label for="a-perfil">Perfil / Cargo</label>
+              <select id="a-perfil">
+                ${(db.perfisLideranca.length ? db.perfisLideranca : [{ id: 'G12', nome: 'Liderança G12' }, { id: '144', nome: 'Liderança 144' }]).map(p => `<option value="${p.id}" data-nome="${p.nome}">${p.nome}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="form-row" style="margin-bottom:12px;">
+            <div class="form-field">
+              <label for="a-login">Usuário (Login) *</label>
+              <input type="text" id="a-login" required />
+            </div>
+            <div class="form-field">
+              <label for="a-senha">Senha *</label>
+              <input type="text" id="a-senha" required />
+            </div>
+          </div>
+          <div class="permissoes-grid">
+            <label class="perm-item"><input type="checkbox" id="perm-celula" checked /> Pode criar/gerir células</label>
+            <label class="perm-item"><input type="checkbox" id="perm-discipulas" checked /> Pode editar discípulas</label>
+            ${isMacroAdmin() ? `<label class="perm-item"><input type="checkbox" id="perm-acessos" /> Pode gerenciar acessos</label>` : ''}
+          </div>
+        </form>
+      `;
+      abrirModal('🔐 Criar Login &amp; Domínio de Liderança', bodyHtml, `<button type="button" class="btn btn-outline" onclick="fecharModal()">Cancelar</button><button type="submit" form="form-acesso" class="btn btn-rosa">Criar Acesso</button>`);
+    }
+
+    async function salvarAcesso(e) {
+      e.preventDefault();
+      const sel = document.getElementById('a-perfil');
+      const perfilId = sel.value;
+      const perfilNome = sel.options[sel.selectedIndex]?.dataset?.nome || perfilId;
+
+      const novoUsuario = {
+        id: gerarNovoId(),
+        nome: document.getElementById('a-nome').value.trim(),
+        login: document.getElementById('a-login').value.trim().toLowerCase(),
+        senha: document.getElementById('a-senha').value.trim(),
+        perfil_id: perfilId,
+        perfil_nome: perfilNome,
+        pode_criar_celula: Boolean(document.getElementById('perm-celula')?.checked),
+        pode_editar_discipulas: Boolean(document.getElementById('perm-discipulas')?.checked),
+        pode_gerenciar_acessos: isMacroAdmin() ? Boolean(document.getElementById('perm-acessos')?.checked) : false
+      };
+
+      setSyncStatus('⏳ Criando acesso...', 'loading');
+      const { data, error } = await supabaseClient.from('usuarios').insert(novoUsuario).select();
+      if (error) {
+        setSyncStatus('🔴 Erro ao criar acesso', 'error');
+        alert('Erro ao criar login no Supabase: ' + error.message);
+        return;
+      }
+      db.usuarios.push((data && data[0]) || novoUsuario);
+      setSyncStatus('🟢 Supabase Conectado', 'online');
+      fecharModal();
+      renderTabelaAcessos();
+    }
+
+    async function excluirAcesso(userId) {
+      if (!confirm('Deseja realmente remover este acesso?')) return;
+      setSyncStatus('⏳ Removendo acesso...', 'loading');
+      const { error } = await supabaseClient.from('usuarios').delete().eq('id', userId);
+      if (error) {
+        setSyncStatus('🔴 Erro ao remover', 'error');
+        alert('Erro ao excluir acesso: ' + error.message);
+        return;
+      }
+      db.usuarios = db.usuarios.filter(u => !mesmoId(u.id, userId));
+      setSyncStatus('🟢 Supabase Conectado', 'online');
+      renderTabelaAcessos();
+    }
+  </script>
+</body>
+</html>
