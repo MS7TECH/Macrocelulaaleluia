@@ -368,6 +368,7 @@
       position: sticky;
       top: 0;
       z-index: 80;
+      flex-wrap: wrap;
     }
 
     .topbar-left {
@@ -391,6 +392,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .user-avatar {
@@ -1173,6 +1175,7 @@
               <div id="topbar-nome" style="font-size:0.84rem;font-weight:700;">Líder</div>
               <div id="topbar-cargo" style="font-size:0.72rem;color:var(--cinza);">Cargo</div>
             </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="abrirModalTrocarMinhaSenha()">🔑 Minha Senha</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="sairSistema()">Sair</button>
           </div>
         </header>
@@ -1455,7 +1458,7 @@
               <div class="section-header">
                 <div>
                   <h3 id="titulo-painel-acessos">🔐 Painel de Login, Perfis &amp; Domínio de Liderança</h3>
-                  <p id="subtitulo-painel-acessos" style="font-size:0.8rem;color:var(--cinza);">Crie novas lideranças, configure logins/senhas e designe domínios às discípulas.</p>
+                  <p id="subtitulo-painel-acessos" style="font-size:0.8rem;color:var(--cinza);">Visualize e altere logins/senhas das lideranças, permita que cada uma mude sua própria senha e designe domínios.</p>
                 </div>
                 <div style="display:flex;gap:10px;flex-wrap:wrap;">
                   <button type="button" class="btn btn-dourado" id="btn-novo-perfil-global" onclick="abrirModalNovoPerfilLideranca()">✨ Criar Nova Liderança (Perfil)</button>
@@ -1539,13 +1542,25 @@
 
     let ultimoIdGerado = 0;
 
+    // Bairros atualizados de Salvador (incluindo Alphaville I e Alphaville II)
     const BAIRROS_SALVADOR = [
-      "Acupe","Aeroporto","Águas Claras","Alto da Terezinha","Alto das Pombas","Alto do Cabrito","Alto do Coqueirinho","Amaralina","Areia Branca","Arenoso","Arraial do Retiro","Bairro da Paz","Baixa de Quintas","Barbalho","Barra","Barreiras","Barris","Beiru/Tancredo Neves","Boa Viagem","Boa Vista de Brotas","Boa Vista de São Caetano","Boca da Mata","Boca do Rio","Bom Juá","Bonfim","Brotas","Cabula","Cabula VI","Caixa D'Água","Cajazeiras II","Cajazeiras IV","Cajazeiras V","Cajazeiras VI","Cajazeiras VII","Cajazeiras VIII","Cajazeiras X","Cajazeiras XI","Calabar","Calabetão","Calçada","Caminho das Árvores","Caminho de Areia","Campinas de Pirajá","Canabrava","Candeal","Canela","Capelinha","Cassange","Castelo Branco","Centro","Centro Administrativo da Bahia","Centro Histórico","Chame-Chame","Chapada do Rio Vermelho","Cidade Nova","Colinas de Periperi","Comércio","Cosme de Farias","Costa Azul","Coutos","Curuzu","Dois de Julho","Dom Avelar","Engenho Velho da Federação","Engenho Velho de Brotas","Engomadeira","Fazenda Coutos","Fazenda Grande do Retiro","Federação","Garcia","Graça","Granjas Rurais Presidente Vargas","Horto Florestal","IAPI","Ilha Amarela","Ilha de Bom Jesus dos Passos","Ilha de Maré","Ilha dos Frades","Imbuí","Itacaranha","Itaigara","Itapuã","Jardim das Margaridas","Jardim Nova Esperança","Jardim Santo Inácio","Liberdade","Lobato","Luiz Anselmo","Marechal Rondon","Mares","Massaranduba","Mata Escura","Matatu","Monte Serrat","Mussurunga","Narandiba","Nordeste de Amaralina","Novo Horizonte","Ondina","Palestina","Paripe","Patamares","Pau da Lima","Pau Miúdo","Pernambués","Pero Vaz","Piatã","Pirajá","Pituaçu","Pituba","Aquarius","Plataforma","Porto Seco Pirajá","Praia do Flamengo","Praia Grande","Resgate","Ribeira","Rio Sena","Rio Vermelho","Roma","Saboeiro","Santa Cruz","Santa Mônica","Santo Antônio","São Caetano","São Cristóvão","São Gonçalo","São Marcos","São Rafael","São Tomé de Paripe","Saramandaia","Sete de Abril","Stella Maris","Stiep","Sussuarana","Tancredo Neves","Tororó","Uruguai","Valéria","Vila Canária","Vila Laura","Vila Ruy Barbosa","Vista Alegre","Vitória"
+      "Acupe","Aeroporto","Águas Claras","Alphaville I","Alphaville II","Alto da Terezinha","Alto das Pombas","Alto do Cabrito","Alto do Coqueirinho","Amaralina","Areia Branca","Arenoso","Arraial do Retiro","Bairro da Paz","Baixa de Quintas","Barbalho","Barra","Barreiras","Barris","Beiru/Tancredo Neves","Boa Viagem","Boa Vista de Brotas","Boa Vista de São Caetano","Boca da Mata","Boca do Rio","Bom Juá","Bonfim","Brotas","Cabula","Cabula VI","Caixa D'Água","Cajazeiras II","Cajazeiras IV","Cajazeiras V","Cajazeiras VI","Cajazeiras VII","Cajazeiras VIII","Cajazeiras X","Cajazeiras XI","Calabar","Calabetão","Calçada","Caminho das Árvores","Caminho de Areia","Campinas de Pirajá","Canabrava","Candeal","Canela","Capelinha","Cassange","Castelo Branco","Centro","Centro Administrativo da Bahia","Centro Histórico","Chame-Chame","Chapada do Rio Vermelho","Cidade Nova","Colinas de Periperi","Comércio","Cosme de Farias","Costa Azul","Coutos","Curuzu","Dois de Julho","Dom Avelar","Engenho Velho da Federação","Engenho Velho de Brotas","Engomadeira","Fazenda Coutos","Fazenda Grande do Retiro","Federação","Garcia","Graça","Granjas Rurais Presidente Vargas","Horto Florestal","IAPI","Ilha Amarela","Ilha de Bom Jesus dos Passos","Ilha de Maré","Ilha dos Frades","Imbuí","Itacaranha","Itaigara","Itapuã","Jardim das Margaridas","Jardim Nova Esperança","Jardim Santo Inácio","Liberdade","Lobato","Luiz Anselmo","Marechal Rondon","Mares","Massaranduba","Mata Escura","Matatu","Monte Serrat","Mussurunga","Narandiba","Nordeste de Amaralina","Novo Horizonte","Ondina","Palestina","Paripe","Patamares","Pau da Lima","Pau Miúdo","Pernambués","Pero Vaz","Piatã","Pirajá","Pituaçu","Pituba","Aquarius","Plataforma","Porto Seco Pirajá","Praia do Flamengo","Praia Grande","Resgate","Ribeira","Rio Sena","Rio Vermelho","Roma","Saboeiro","Santa Cruz","Santa Mônica","Santo Antônio","São Caetano","São Cristóvão","São Gonçalo","São Marcos","São Rafael","São Tomé de Paripe","Saramandaia","Sete de Abril","Stella Maris","Stiep","Sussuarana","Tancredo Neves","Tororó","Uruguai","Valéria","Vila Canária","Vila Laura","Vila Ruy Barbosa","Vista Alegre","Vitória"
     ];
 
     const BAIRROS_LAURO = [
       "Aracuí","Areia Branca","Barro Duro","Buraquinho","Caixa D'Água","Caji","Capelão","Centro","Ipitanga","Itinga","Jambeiro","Parque São Paulo","Pitangueiras","Portão","Quingoma","Recreio Ipitanga","Vida Nova","Vila Praiana","Vilas do Atlântico"
     ];
+
+    const BAIRROS_CAMACARI = [
+      "Abrantes","Areia Branca","Barra do Jacuípe","Barra do Pojuca","Burissatuba","Centro","Gleba A","Gleba B","Gleba C","Gleba E","Gravatá","Guarajuba","Itacimirim","Jauá","Monte Gordo","Novo Horizonte","Phoc I","Phoc II","Phoc III","Vila de Abrantes"
+    ];
+
+    function obterBairrosPorMunicipio(mun) {
+      if (mun === 'Salvador') return BAIRROS_SALVADOR;
+      if (mun === 'Lauro de Freitas') return BAIRROS_LAURO;
+      if (mun === 'Camaçari') return BAIRROS_CAMACARI;
+      return [];
+    }
 
     function iniciais(nome) {
       if (!nome) return 'MA';
@@ -1561,19 +1576,19 @@
       return `<div class="foto-disc">${iniciais(nome)}</div>`;
     }
 
-    function atualizarBairrosPorMunicipio() {
-      const mun = document.getElementById('f-municipio')?.value || '';
-      const boxSelect = document.getElementById('box-bairro-select');
-      const boxOutros = document.getElementById('box-bairro-outros');
-      const selectBairro = document.getElementById('f-bairro');
-      const inpMunOutros = document.getElementById('f-municipio-outros');
-      const inpBairroOutros = document.getElementById('f-bairro-outros');
+    function atualizarBairrosPorMunicipio(prefixo = 'f') {
+      const mun = document.getElementById(`${prefixo}-municipio`)?.value || '';
+      const boxSelect = document.getElementById(`box-bairro-select-${prefixo}`);
+      const boxOutros = document.getElementById(`box-bairro-outros-${prefixo}`);
+      const selectBairro = document.getElementById(`${prefixo}-bairro`);
+      const inpMunOutros = document.getElementById(`${prefixo}-municipio-outros`);
+      const inpBairroOutros = document.getElementById(`${prefixo}-bairro-outros`);
 
       if (!boxSelect || !boxOutros) return;
 
       if (mun === 'Outros') {
         boxSelect.style.display = 'none';
-        boxOutros.style.display = 'block';
+        boxOutros.style.display = 'grid';
         if (inpMunOutros) inpMunOutros.required = true;
         if (inpBairroOutros) inpBairroOutros.required = true;
         if (selectBairro) selectBairro.required = false;
@@ -1583,8 +1598,8 @@
         if (inpMunOutros) inpMunOutros.required = false;
         if (inpBairroOutros) inpBairroOutros.required = false;
         if (selectBairro) {
-          selectBairro.required = true;
-          const lista = mun === 'Salvador' ? BAIRROS_SALVADOR : (mun === 'Lauro de Freitas' ? BAIRROS_LAURO : []);
+          selectBairro.required = false;
+          const lista = obterBairrosPorMunicipio(mun);
           const valorAtual = selectBairro.value;
           selectBairro.innerHTML = '<option value="">Selecione o bairro...</option>' + lista.map(b => `<option value="${b}">${b}</option>`).join('');
           if (valorAtual && lista.includes(valorAtual)) selectBairro.value = valorAtual;
@@ -1592,44 +1607,88 @@
       }
     }
 
-    function montarEnderecoCompleto() {
-      const mun = document.getElementById('f-municipio')?.value || '';
+    function montarEnderecoCompleto(prefixo = 'f') {
+      const mun = document.getElementById(`${prefixo}-municipio`)?.value || '';
+      if (!mun) return '';
       if (mun === 'Outros') {
-        const m = document.getElementById('f-municipio-outros')?.value.trim() || '';
-        const b = document.getElementById('f-bairro-outros')?.value.trim() || '';
+        const m = document.getElementById(`${prefixo}-municipio-outros`)?.value.trim() || '';
+        const b = document.getElementById(`${prefixo}-bairro-outros`)?.value.trim() || '';
         return b && m ? `${b},${m}` : (b || m || '');
       }
-      const bairro = document.getElementById('f-bairro')?.value || '';
+      const bairro = document.getElementById(`${prefixo}-bairro`)?.value || '';
       return bairro && mun ? `${bairro},${mun}` : (bairro || mun || '');
     }
 
-    function preencherMunicipioBairroDoEndereco(endereco) {
+    function preencherMunicipioBairroDoEndereco(endereco, prefixo = 'f') {
       if (!endereco) return;
       const partes = endereco.split(',').map(p => p.trim()).filter(Boolean);
+      const selMun = document.getElementById(`${prefixo}-municipio`);
+      if (!selMun) return;
+
       if (partes.length >= 2) {
         const bairro = partes[0];
         const mun = partes.slice(1).join(', ');
-        const selMun = document.getElementById('f-municipio');
-        if (!selMun) return;
         if (mun.toLowerCase().includes('salvador')) {
           selMun.value = 'Salvador';
-          atualizarBairrosPorMunicipio();
-          const selB = document.getElementById('f-bairro');
+          atualizarBairrosPorMunicipio(prefixo);
+          const selB = document.getElementById(`${prefixo}-bairro`);
           if (selB) selB.value = bairro;
         } else if (mun.toLowerCase().includes('lauro')) {
           selMun.value = 'Lauro de Freitas';
-          atualizarBairrosPorMunicipio();
-          const selB = document.getElementById('f-bairro');
+          atualizarBairrosPorMunicipio(prefixo);
+          const selB = document.getElementById(`${prefixo}-bairro`);
+          if (selB) selB.value = bairro;
+        } else if (mun.toLowerCase().includes('camacari') || mun.toLowerCase().includes('camaçari')) {
+          selMun.value = 'Camaçari';
+          atualizarBairrosPorMunicipio(prefixo);
+          const selB = document.getElementById(`${prefixo}-bairro`);
           if (selB) selB.value = bairro;
         } else {
           selMun.value = 'Outros';
-          atualizarBairrosPorMunicipio();
-          const inpM = document.getElementById('f-municipio-outros');
-          const inpB = document.getElementById('f-bairro-outros');
+          atualizarBairrosPorMunicipio(prefixo);
+          const inpM = document.getElementById(`${prefixo}-municipio-outros`);
+          const inpB = document.getElementById(`${prefixo}-bairro-outros`);
           if (inpM) inpM.value = mun;
           if (inpB) inpB.value = bairro;
         }
+      } else {
+        const unico = partes[0];
+        if (/salvador/i.test(unico)) {
+          selMun.value = 'Salvador';
+          atualizarBairrosPorMunicipio(prefixo);
+        } else if (/lauro/i.test(unico)) {
+          selMun.value = 'Lauro de Freitas';
+          atualizarBairrosPorMunicipio(prefixo);
+        } else if (/cama[cç]ari/i.test(unico)) {
+          selMun.value = 'Camaçari';
+          atualizarBairrosPorMunicipio(prefixo);
+        } else {
+          selMun.value = 'Outros';
+          atualizarBairrosPorMunicipio(prefixo);
+          const inpB = document.getElementById(`${prefixo}-bairro-outros`);
+          if (inpB) inpB.value = unico;
+        }
       }
+    }
+
+    function parseDiaHorario(texto) {
+      if (!texto) return { dia: '', hora: '' };
+      const str = String(texto).trim();
+      const partes = str.split(/\s+(?:às|as|-|@)\s+/i);
+      if (partes.length >= 2) {
+        return { dia: partes[0].trim(), hora: partes.slice(1).join(' ').trim() };
+      }
+      return { dia: str, hora: '' };
+    }
+
+    function montarDiaHorarioCelula() {
+      const dia = document.getElementById('c-dia')?.value.trim() || '';
+      const hora = document.getElementById('c-hora')?.value.trim() || '';
+      const livre = document.getElementById('c-horario')?.value.trim() || '';
+      if (dia && hora) return `${dia} às ${hora}`;
+      if (dia) return dia;
+      if (hora) return hora;
+      return livre;
     }
 
     function gerarNovoId() {
@@ -1668,6 +1727,7 @@
     }
 
     function resolverValorIdSupabase(celulaId, registroExistente = null) {
+      if (!celulaId) return null;
       const cel = db.lideres.find(c => mesmoId(c.id, celulaId));
       const candidato = cel ? cel.id : celulaId;
       if (registroExistente && typeof registroExistente.lider_id === 'number') {
@@ -1804,6 +1864,9 @@
       }
 
       if (atualizarTelaSeLogado && usuarioLogado) {
+        const atualizado = db.usuarios.find(u => mesmoId(u.id, usuarioLogado.id));
+        if (atualizado) usuarioLogado = atualizado;
+        aplicarPermissoesUsuario();
         atualizarInterfaceCompleta();
       }
 
@@ -2452,7 +2515,7 @@
             </div>
             <div class="folder-details">
               <div><strong>Geração:</strong> ${cel.geracao || '—'}</div>
-              <div><strong>Horário:</strong> ${cel.dia_horario || 'A definir'}</div>
+              <div><strong>Dia e Horário:</strong> ${cel.dia_horario || 'A definir'}</div>
               <div><strong>Local:</strong> ${cel.local || 'Não informado'}</div>
             </div>
             <div class="folder-meta">
@@ -2476,6 +2539,7 @@
 
       const paisDisponiveis = db.lideres.filter(l => l.ativa !== false && (!existente || !mesmoId(l.id, existente.id)));
       const parentAtual = existente ? normalizarId(existente.parent_id) : normalizarId(getCelulaMacroRoot()?.id || '');
+      const parsedDH = parseDiaHorario(existente?.dia_horario || '');
 
       const bodyHtml = `
         <form id="form-lider" onsubmit="salvarLider(event, ${existente ? `'${existente.id}'` : 'null'})">
@@ -2489,6 +2553,7 @@
               <input type="text" id="c-nome-lider" value="${existente?.nome || ''}" required />
             </div>
           </div>
+
           <div class="form-row" style="margin-bottom:12px;">
             <div class="form-field">
               <label for="c-geracao">Geração / Nível</label>
@@ -2508,16 +2573,58 @@
               </select>
             </div>
           </div>
+
           <div class="form-row" style="margin-bottom:12px;">
             <div class="form-field">
-              <label for="c-horario">Dia e Horário</label>
-              <input type="text" id="c-horario" placeholder="Ex: Terça às 19h30" value="${existente?.dia_horario || ''}" />
+              <label for="c-dia">Dia da Célula</label>
+              <select id="c-dia">
+                <option value="">Selecione o dia...</option>
+                ${['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'].map(d => `<option value="${d}" ${parsedDH.dia.toLowerCase() === d.toLowerCase() ? 'selected' : ''}>${d}</option>`).join('')}
+              </select>
             </div>
             <div class="form-field">
-              <label for="c-local">Bairro / Localidade</label>
-              <input type="text" id="c-local" placeholder="Ex: Pituba,Salvador" value="${existente?.local || ''}" />
+              <label for="c-hora">Horário da Célula</label>
+              <input type="text" id="c-hora" placeholder="Ex: 19h30 ou 19:30" value="${parsedDH.hora}" />
+            </div>
+            <div class="form-field">
+              <label for="c-horario">Dia e Horário (Completo)</label>
+              <input type="text" id="c-horario" placeholder="Ex: Terça-feira às 19h30" value="${existente?.dia_horario || ''}" />
             </div>
           </div>
+
+          <div class="form-row" style="margin-bottom:12px;">
+            <div class="form-field">
+              <label for="c-municipio">Município</label>
+              <select id="c-municipio" onchange="atualizarBairrosPorMunicipio('c')">
+                <option value="">Selecione...</option>
+                <option value="Salvador">Salvador</option>
+                <option value="Lauro de Freitas">Lauro de Freitas</option>
+                <option value="Camaçari">Camaçari</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+            <div class="form-field" id="box-bairro-select-c">
+              <label for="c-bairro">Bairro</label>
+              <select id="c-bairro"></select>
+            </div>
+          </div>
+
+          <div class="form-row" id="box-bairro-outros-c" style="display:none;margin-bottom:12px;">
+            <div class="form-field">
+              <label for="c-municipio-outros">Outro Município</label>
+              <input type="text" id="c-municipio-outros" />
+            </div>
+            <div class="form-field">
+              <label for="c-bairro-outros">Outro Bairro</label>
+              <input type="text" id="c-bairro-outros" />
+            </div>
+          </div>
+
+          <div class="form-field" style="margin-bottom:12px;">
+            <label for="c-local">Endereço / Localidade (Texto livre)</label>
+            <input type="text" id="c-local" placeholder="Ex: Alphaville I,Salvador" value="${existente?.local || ''}" />
+          </div>
+
           <div class="form-field">
             <label>Logo / Foto da Célula</label>
             <div class="file-upload-box">
@@ -2534,6 +2641,9 @@
         `<button type="button" class="btn btn-outline" onclick="fecharModal()">Cancelar</button>
          <button type="submit" form="form-lider" class="btn btn-rosa">Salvar Célula</button>`
       );
+
+      atualizarBairrosPorMunicipio('c');
+      if (existente?.local) preencherMunicipioBairroDoEndereco(existente.local, 'c');
     }
 
     async function salvarLider(e, celulaId = null) {
@@ -2542,13 +2652,17 @@
 
       const existente = celulaId ? db.lideres.find(c => mesmoId(c.id, celulaId)) : null;
       const parentVal = document.getElementById('c-parent').value;
+      const diaHorarioFinal = montarDiaHorarioCelula();
+      const localSelecionado = montarEnderecoCompleto('c');
+      const localLivre = document.getElementById('c-local').value.trim();
+
       const payload = {
         celular_que_lidera: document.getElementById('c-nome-celula').value.trim(),
         nome: document.getElementById('c-nome-lider').value.trim(),
         geracao: document.getElementById('c-geracao').value,
-        parent_id: parentVal ? (Number.isFinite(Number(parentVal)) && String(Number(parentVal)) === parentVal ? Number(parentVal) : parentVal) : null,
-        dia_horario: document.getElementById('c-horario').value.trim(),
-        local: document.getElementById('c-local').value.trim(),
+        parent_id: parentVal ? resolverValorIdSupabase(parentVal, existente) : null,
+        dia_horario: diaHorarioFinal,
+        local: localSelecionado || localLivre || '',
         foto_celula_url: tempFotoCelulaBase64 || (existente?.foto_celula_url || ''),
         ativa: true
       };
@@ -2741,20 +2855,21 @@
           <div class="form-row" style="margin-bottom:12px;">
             <div class="form-field">
               <label for="f-municipio">Município</label>
-              <select id="f-municipio" onchange="atualizarBairrosPorMunicipio()">
+              <select id="f-municipio" onchange="atualizarBairrosPorMunicipio('f')">
                 <option value="">Selecione...</option>
                 <option value="Salvador">Salvador</option>
                 <option value="Lauro de Freitas">Lauro de Freitas</option>
+                <option value="Camaçari">Camaçari</option>
                 <option value="Outros">Outros</option>
               </select>
             </div>
-            <div class="form-field" id="box-bairro-select">
+            <div class="form-field" id="box-bairro-select-f">
               <label for="f-bairro">Bairro</label>
               <select id="f-bairro"></select>
             </div>
           </div>
 
-          <div class="form-row" id="box-bairro-outros" style="display:none;margin-bottom:12px;">
+          <div class="form-row" id="box-bairro-outros-f" style="display:none;margin-bottom:12px;">
             <div class="form-field">
               <label for="f-municipio-outros">Outro Município</label>
               <input type="text" id="f-municipio-outros" />
@@ -2845,8 +2960,8 @@
          <button type="submit" form="form-discipula" class="btn btn-rosa">Salvar Discípula</button>`
       );
 
-      atualizarBairrosPorMunicipio();
-      if (existente?.endereco) preencherMunicipioBairroDoEndereco(existente.endereco);
+      atualizarBairrosPorMunicipio('f');
+      if (existente?.endereco) preencherMunicipioBairroDoEndereco(existente.endereco, 'f');
     }
 
     async function salvarDiscipula(e, discipulaId = null) {
@@ -2862,7 +2977,7 @@
         telefone: document.getElementById('f-telefone').value.trim(),
         lider_id: resolverValorIdSupabase(celIdEscolhida, existente),
         nivel_lideranca: document.getElementById('f-hierarquia').value,
-        endereco: montarEnderecoCompleto() || (existente?.endereco || ''),
+        endereco: montarEnderecoCompleto('f') || (existente?.endereco || ''),
         data_nascimento: document.getElementById('f-nascimento').value || null,
         batizada: batizadaVal,
         assidua: document.getElementById('f-assidua').value,
@@ -3298,7 +3413,7 @@
     }
 
     // =========================================================================
-    // 11. CONTROLE DE ACESSOS & DOMÍNIO
+    // 11. CONTROLE DE ACESSOS & DOMÍNIO (COM VISUALIZAÇÃO E ALTERAÇÃO DE SENHA)
     // =========================================================================
     function renderTabelaAcessos() {
       const listaPerfis = document.getElementById('lista-perfis-lideranca');
@@ -3324,19 +3439,170 @@
         if (u.pode_editar_discipulas) perms.push('Editar Discípulas');
         if (u.pode_gerenciar_acessos) perms.push('Gerenciar Acessos');
 
+        const podeVerSenha = isLiderG12OuSuperior();
+        const podeEditarEste = isLiderG12OuSuperior() && (isMacroAdmin() || u.perfil_id !== 'MACRO');
+        const podeExcluirEste = isMacroAdmin() && u.perfil_id !== 'MACRO' && !mesmoId(u.id, usuarioLogado?.id);
+
         return `
           <tr>
             <td><strong>${u.nome}</strong></td>
-            <td>${u.login}</td>
-            <td><code>${u.senha || '••••'}</code></td>
+            <td><code>${u.login}</code></td>
+            <td><code>${podeVerSenha ? (u.senha || '—') : '••••••'}</code></td>
             <td><span class="badge badge-rosa">${u.perfil_nome || u.perfil_id || 'Liderança'}</span></td>
             <td>${perms.length ? perms.map(p => `<span class="badge badge-cinza" style="margin-right:4px;">${p}</span>`).join('') : 'Visualização'}</td>
             <td>
-              ${isMacroAdmin() && u.perfil_id !== 'MACRO' ? `<button type="button" class="btn btn-danger btn-sm" onclick="excluirAcesso('${u.id}')">Excluir</button>` : '—'}
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${podeEditarEste ? `<button type="button" class="btn btn-outline btn-sm" onclick="abrirModalEditarAcesso('${u.id}')">✏️ Login/Senha</button>` : ''}
+                ${podeExcluirEste ? `<button type="button" class="btn btn-danger btn-sm" onclick="excluirAcesso('${u.id}')">Excluir</button>` : ''}
+              </div>
             </td>
           </tr>
         `;
       }).join('');
+    }
+
+    function abrirModalEditarAcesso(userId) {
+      const user = db.usuarios.find(u => mesmoId(u.id, userId));
+      if (!user) return;
+
+      const bodyHtml = `
+        <form id="form-editar-acesso" onsubmit="salvarEdicaoAcesso(event, '${user.id}')">
+          <div class="form-row" style="margin-bottom:12px;">
+            <div class="form-field">
+              <label for="ea-nome">Nome *</label>
+              <input type="text" id="ea-nome" value="${user.nome || ''}" required />
+            </div>
+            <div class="form-field">
+              <label for="ea-login">Usuário (Login) *</label>
+              <input type="text" id="ea-login" value="${user.login || ''}" required />
+            </div>
+          </div>
+          <div class="form-row" style="margin-bottom:12px;">
+            <div class="form-field">
+              <label for="ea-senha">Senha Atual / Nova Senha *</label>
+              <input type="text" id="ea-senha" value="${user.senha || ''}" required />
+            </div>
+            <div class="form-field">
+              <label for="ea-perfil">Perfil / Cargo</label>
+              <select id="ea-perfil">
+                ${(db.perfisLideranca.length ? db.perfisLideranca : [{ id: 'G12', nome: 'Liderança G12' }, { id: '144', nome: 'Liderança 144' }]).map(p => `<option value="${p.id}" data-nome="${p.nome}" ${mesmoId(p.id, user.perfil_id) ? 'selected' : ''}>${p.nome}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="permissoes-grid">
+            <label class="perm-item"><input type="checkbox" id="ea-perm-celula" ${user.pode_criar_celula ? 'checked' : ''} /> Pode criar/gerir células</label>
+            <label class="perm-item"><input type="checkbox" id="ea-perm-discipulas" ${user.pode_editar_discipulas ? 'checked' : ''} /> Pode editar discípulas</label>
+            ${isMacroAdmin() ? `<label class="perm-item"><input type="checkbox" id="ea-perm-acessos" ${user.pode_gerenciar_acessos ? 'checked' : ''} /> Pode gerenciar acessos</label>` : ''}
+          </div>
+        </form>
+      `;
+
+      abrirModal(
+        `🔐 Alterar Login & Senha • ${user.nome}`,
+        bodyHtml,
+        `<button type="button" class="btn btn-outline" onclick="fecharModal()">Cancelar</button>
+         <button type="submit" form="form-editar-acesso" class="btn btn-rosa">Salvar Alterações</button>`
+      );
+    }
+
+    async function salvarEdicaoAcesso(e, userId) {
+      e.preventDefault();
+      const user = db.usuarios.find(u => mesmoId(u.id, userId));
+      if (!user) return;
+
+      const sel = document.getElementById('ea-perfil');
+      const perfilId = sel.value;
+      const perfilNome = sel.options[sel.selectedIndex]?.dataset?.nome || perfilId;
+
+      const payload = {
+        nome: document.getElementById('ea-nome').value.trim(),
+        login: document.getElementById('ea-login').value.trim().toLowerCase(),
+        senha: document.getElementById('ea-senha').value.trim(),
+        perfil_id: perfilId,
+        perfil_nome: perfilNome,
+        pode_criar_celula: Boolean(document.getElementById('ea-perm-celula')?.checked),
+        pode_editar_discipulas: Boolean(document.getElementById('ea-perm-discipulas')?.checked),
+        pode_gerenciar_acessos: isMacroAdmin() ? Boolean(document.getElementById('ea-perm-acessos')?.checked) : Boolean(user.pode_gerenciar_acessos)
+      };
+
+      setSyncStatus('⏳ Atualizando acesso...', 'loading');
+      const { error } = await supabaseClient.from('usuarios').update(payload).eq('id', user.id);
+      if (error) {
+        setSyncStatus('🔴 Erro ao atualizar acesso', 'error');
+        alert('Erro ao salvar login/senha no Supabase: ' + error.message);
+        return;
+      }
+
+      Object.assign(user, payload);
+      if (mesmoId(usuarioLogado?.id, user.id)) {
+        Object.assign(usuarioLogado, payload);
+        aplicarPermissoesUsuario();
+      }
+
+      setSyncStatus('🟢 Supabase Conectado', 'online');
+      fecharModal();
+      renderTabelaAcessos();
+    }
+
+    function abrirModalTrocarMinhaSenha() {
+      if (!usuarioLogado) return;
+      const bodyHtml = `
+        <form id="form-minha-senha" onsubmit="salvarMinhaSenha(event)">
+          <div class="form-field" style="margin-bottom:12px;">
+            <label for="ms-login">Seu Usuário (Login)</label>
+            <input type="text" id="ms-login" value="${usuarioLogado.login || ''}" required />
+          </div>
+          <div class="form-field">
+            <label for="ms-senha">Nova Senha *</label>
+            <input type="text" id="ms-senha" value="${usuarioLogado.senha || ''}" required />
+          </div>
+        </form>
+      `;
+
+      abrirModal(
+        `🔑 Alterar Minha Senha • ${usuarioLogado.nome}`,
+        bodyHtml,
+        `<button type="button" class="btn btn-outline" onclick="fecharModal()">Cancelar</button>
+         <button type="submit" form="form-minha-senha" class="btn btn-rosa">Salvar Nova Senha</button>`
+      );
+    }
+
+    async function salvarMinhaSenha(e) {
+      e.preventDefault();
+      if (!usuarioLogado) return;
+
+      const novoLogin = document.getElementById('ms-login').value.trim().toLowerCase();
+      const novaSenha = document.getElementById('ms-senha').value.trim();
+
+      if (novaSenha.length < 4) {
+        alert('Escolha uma senha com pelo menos 4 caracteres.');
+        return;
+      }
+
+      setSyncStatus('⏳ Atualizando senha...', 'loading');
+      const { error } = await supabaseClient
+        .from('usuarios')
+        .update({ login: novoLogin, senha: novaSenha })
+        .eq('id', usuarioLogado.id);
+
+      if (error) {
+        setSyncStatus('🔴 Erro ao alterar senha', 'error');
+        alert('Erro ao alterar sua senha: ' + error.message);
+        return;
+      }
+
+      usuarioLogado.login = novoLogin;
+      usuarioLogado.senha = novaSenha;
+      const naLista = db.usuarios.find(u => mesmoId(u.id, usuarioLogado.id));
+      if (naLista) {
+        naLista.login = novoLogin;
+        naLista.senha = novaSenha;
+      }
+
+      setSyncStatus('🟢 Supabase Conectado', 'online');
+      fecharModal();
+      if (isLiderG12OuSuperior()) renderTabelaAcessos();
+      alert('Senha atualizada com sucesso!');
     }
 
     function abrirModalNovoPerfilLideranca() {
@@ -3399,7 +3665,7 @@
               <input type="text" id="a-login" required />
             </div>
             <div class="form-field">
-              <label for="a-senha">Senha *</label>
+              <label for="a-senha">Senha Inicial *</label>
               <input type="text" id="a-senha" required />
             </div>
           </div>
