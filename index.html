@@ -157,6 +157,22 @@
       gap: 14px;
     }
 
+    .horarios-extra-box {
+      border: 1px solid var(--rosa-medio);
+      background: var(--rosa-claro);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .horario-extra-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
     /* ================= BOTÕES & BADGES ================= */
     .btn {
       display: inline-flex;
@@ -1104,6 +1120,9 @@
       .menu-toggle {
         display: inline-flex;
       }
+      .horario-extra-row {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -1547,7 +1566,16 @@
 
     let ultimoIdGerado = 0;
 
-    // Opções de Linguagem de Amor e Horários
+    const DIAS_SEMANA = [
+      "Segunda-feira",
+      "Terça-feira",
+      "Quarta-feira",
+      "Quinta-feira",
+      "Sexta-feira",
+      "Sábado",
+      "Domingo"
+    ];
+
     const LINGUAGENS_AMOR = [
       "Palavras de Afirmação",
       "Tempo de Qualidade",
@@ -1567,7 +1595,6 @@
       return lista;
     })();
 
-    // Bairros atualizados de Salvador (incluindo Alphaville I e Alphaville II)
     const BAIRROS_SALVADOR = [
       "Acupe","Aeroporto","Águas Claras","Alphaville I","Alphaville II","Alto da Terezinha","Alto das Pombas","Alto do Cabrito","Alto do Coqueirinho","Amaralina","Areia Branca","Arenoso","Arraial do Retiro","Bairro da Paz","Baixa de Quintas","Barbalho","Barra","Barreiras","Barris","Beiru/Tancredo Neves","Boa Viagem","Boa Vista de Brotas","Boa Vista de São Caetano","Boca da Mata","Boca do Rio","Bom Juá","Bonfim","Brotas","Cabula","Cabula VI","Caixa D'Água","Cajazeiras II","Cajazeiras IV","Cajazeiras V","Cajazeiras VI","Cajazeiras VII","Cajazeiras VIII","Cajazeiras X","Cajazeiras XI","Calabar","Calabetão","Calçada","Caminho das Árvores","Caminho de Areia","Campinas de Pirajá","Canabrava","Candeal","Canela","Capelinha","Cassange","Castelo Branco","Centro","Centro Administrativo da Bahia","Centro Histórico","Chame-Chame","Chapada do Rio Vermelho","Cidade Nova","Colinas de Periperi","Comércio","Cosme de Farias","Costa Azul","Coutos","Curuzu","Dois de Julho","Dom Avelar","Engenho Velho da Federação","Engenho Velho de Brotas","Engomadeira","Fazenda Coutos","Fazenda Grande do Retiro","Federação","Garcia","Graça","Granjas Rurais Presidente Vargas","Horto Florestal","IAPI","Ilha Amarela","Ilha de Bom Jesus dos Passos","Ilha de Maré","Ilha dos Frades","Imbuí","Itacaranha","Itaigara","Itapuã","Jardim das Margaridas","Jardim Nova Esperança","Jardim Santo Inácio","Liberdade","Lobato","Luiz Anselmo","Marechal Rondon","Mares","Massaranduba","Mata Escura","Matatu","Monte Serrat","Mussurunga","Narandiba","Nordeste de Amaralina","Novo Horizonte","Ondina","Palestina","Paripe","Patamares","Pau da Lima","Pau Miúdo","Pernambués","Pero Vaz","Piatã","Pirajá","Pituaçu","Pituba","Aquarius","Plataforma","Porto Seco Pirajá","Praia do Flamengo","Praia Grande","Resgate","Ribeira","Rio Sena","Rio Vermelho","Roma","Saboeiro","Santa Cruz","Santa Mônica","Santo Antônio","São Caetano","São Cristóvão","São Gonçalo","São Marcos","São Rafael","São Tomé de Paripe","Saramandaia","Sete de Abril","Stella Maris","Stiep","Sussuarana","Tancredo Neves","Tororó","Uruguai","Valéria","Vila Canária","Vila Laura","Vila Ruy Barbosa","Vista Alegre","Vitória"
     ];
@@ -1608,7 +1635,7 @@
       box.style.display = sel.value === 'Outros' ? 'flex' : 'none';
     }
 
-    function atualizarBairrosPorMunicipio(prefixo = 'f') {
+    function atualizarBairrosPorMunicipio(prefixo = 'f', sincronizarLivre = false) {
       const mun = document.getElementById(`${prefixo}-municipio`)?.value || '';
       const boxSelect = document.getElementById(`box-bairro-select-${prefixo}`);
       const boxOutros = document.getElementById(`box-bairro-outros-${prefixo}`);
@@ -1621,8 +1648,8 @@
       if (mun === 'Outros') {
         boxSelect.style.display = 'none';
         boxOutros.style.display = 'grid';
-        if (inpMunOutros) inpMunOutros.required = true;
-        if (inpBairroOutros) inpBairroOutros.required = true;
+        if (inpMunOutros) inpMunOutros.required = false;
+        if (inpBairroOutros) inpBairroOutros.required = false;
         if (selectBairro) selectBairro.required = false;
       } else {
         boxSelect.style.display = 'block';
@@ -1636,6 +1663,12 @@
           selectBairro.innerHTML = '<option value="">Selecione o bairro...</option>' + lista.map(b => `<option value="${b}">${b}</option>`).join('');
           if (valorAtual && lista.includes(valorAtual)) selectBairro.value = valorAtual;
         }
+      }
+
+      if (sincronizarLivre && prefixo === 'c') {
+        const montado = montarEnderecoCompleto('c');
+        const campoLivre = document.getElementById('c-local');
+        if (campoLivre && montado) campoLivre.value = montado;
       }
     }
 
@@ -1703,8 +1736,9 @@
       }
     }
 
-    function parseDiaHorario(texto) {
-      if (!texto) return { dia: '', hora: '', datetimeVal: '' };
+    // ================= MÚLTIPLOS DIAS E HORÁRIOS DA CÉLULA =================
+    function parseMultiplosDiasHorarios(texto) {
+      if (!texto) return { principal: { dia: '', hora: '', datetimeVal: '' }, extras: [] };
       const str = String(texto).trim();
 
       let datetimeVal = '';
@@ -1718,13 +1752,24 @@
         }
       }
 
-      const matchHora = str.match(/(\d{2})[:h](\d{2})/i);
-      const hora = matchHora ? `${matchHora[1]}:${matchHora[2]}` : '';
+      const blocos = str.split(/\s*(?:\||;|\/|\s+e\s+)\s*/i).map(b => b.trim()).filter(Boolean);
+      const parseBloco = (bloco) => {
+        const matchHora = bloco.match(/(\d{2})[:h](\d{2})/i);
+        const hora = matchHora ? `${matchHora[1]}:${matchHora[2]}` : '';
+        const partes = bloco.split(/\s+(?:às|as|-|@)\s+/i);
+        let dia = partes.length >= 2 ? partes[0].trim() : bloco.replace(/\s*(?:às|as|-|@)?\s*\d{2}[:h]\d{2}.*$/i, '').trim();
+        const diaMatch = DIAS_SEMANA.find(d => normalizarNome(d) === normalizarNome(dia));
+        if (diaMatch) dia = diaMatch;
+        return { dia, hora };
+      };
 
-      const partes = str.split(/\s+(?:às|as|-|@)\s+/i);
-      const dia = partes.length >= 2 ? partes[0].trim() : str;
+      const primeiro = blocos[0] ? parseBloco(blocos[0]) : { dia: '', hora: '' };
+      const extras = blocos.slice(1).map(parseBloco);
 
-      return { dia, hora, datetimeVal };
+      return {
+        principal: { dia: primeiro.dia, hora: primeiro.hora, datetimeVal },
+        extras
+      };
     }
 
     function formatarDatetimeLocalParaTexto(val) {
@@ -1736,17 +1781,56 @@
       return horaPart ? `${dia}/${mes}/${ano} às ${horaPart.slice(0, 5)}` : `${dia}/${mes}/${ano}`;
     }
 
+    function criarLinhaHorarioExtra(dia = '', hora = '') {
+      const container = document.getElementById('lista-horarios-extras');
+      if (!container) return;
+
+      const row = document.createElement('div');
+      row.className = 'horario-extra-row';
+      row.innerHTML = `
+        <select class="c-extra-dia">
+          <option value="">Selecione o dia...</option>
+          ${DIAS_SEMANA.map(d => `<option value="${d}" ${dia.toLowerCase() === d.toLowerCase() ? 'selected' : ''}>${d}</option>`).join('')}
+        </select>
+        <select class="c-extra-hora">
+          <option value="">Selecione o horário...</option>
+          ${HORARIOS_CELULA.map(h => `<option value="${h}" ${hora === h ? 'selected' : ''}>${h}</option>`).join('')}
+        </select>
+        <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button>
+      `;
+      container.appendChild(row);
+    }
+
     function montarDiaHorarioCelula() {
-      const dia = document.getElementById('c-dia')?.value.trim() || '';
-      const hora = document.getElementById('c-hora')?.value.trim() || '';
+      const itens = [];
+      const diaPrincipal = document.getElementById('c-dia')?.value.trim() || '';
+      const horaPrincipal = document.getElementById('c-hora')?.value.trim() || '';
       const calVal = document.getElementById('c-horario')?.value.trim() || '';
       const calTexto = formatarDatetimeLocalParaTexto(calVal);
 
-      if (dia && hora) return `${dia} às ${hora}`;
-      if (calTexto) return calTexto;
-      if (dia) return dia;
-      if (hora) return hora;
-      return '';
+      if (diaPrincipal && horaPrincipal) {
+        itens.push(`${diaPrincipal} às ${horaPrincipal}`);
+      } else if (calTexto) {
+        itens.push(calTexto);
+      } else if (diaPrincipal) {
+        itens.push(diaPrincipal);
+      } else if (horaPrincipal) {
+        itens.push(horaPrincipal);
+      }
+
+      document.querySelectorAll('#lista-horarios-extras .horario-extra-row').forEach(row => {
+        const dExtra = row.querySelector('.c-extra-dia')?.value.trim() || '';
+        const hExtra = row.querySelector('.c-extra-hora')?.value.trim() || '';
+        if (dExtra && hExtra) {
+          itens.push(`${dExtra} às ${hExtra}`);
+        } else if (dExtra) {
+          itens.push(dExtra);
+        } else if (hExtra) {
+          itens.push(hExtra);
+        }
+      });
+
+      return Array.from(new Set(itens)).join(' | ');
     }
 
     function gerarNovoId() {
@@ -2299,7 +2383,7 @@
     }
 
     // =========================================================================
-    // 6. DASHBOARD & ÁRVORE GERACIONAL (COM BOTÃO VER MAIS EM TODOS OS CARDS)
+    // 6. DASHBOARD & ÁRVORE GERACIONAL
     // =========================================================================
     function renderDashboard() {
       const m = calcularMetricasCobertura();
@@ -2645,7 +2729,7 @@
     }
 
     // =========================================================================
-    // 7. CÉLULAS & LIDERANÇA (HORÁRIO EM DROPDOWN & COMPLETO EM CALENDÁRIO)
+    // 7. CÉLULAS & LIDERANÇA (DROPDOWN MUNICÍPIO/BAIRRO + MÚLTIPLOS DIAS/HORÁRIOS + TEXTO LIVRE)
     // =========================================================================
     function renderPastasCelulas() {
       const container = document.getElementById('grid-pastas-celulas');
@@ -2675,7 +2759,7 @@
             </div>
             <div class="folder-details">
               <div><strong>Geração:</strong> ${cel.geracao || '—'}</div>
-              <div><strong>Dia e Horário:</strong> ${cel.dia_horario || 'A definir'}</div>
+              <div><strong>Dias e Horários:</strong> ${cel.dia_horario || 'A definir'}</div>
               <div><strong>Local:</strong> ${cel.local || 'Não informado'}</div>
             </div>
             <div class="folder-meta">
@@ -2699,7 +2783,7 @@
 
       const paisDisponiveis = db.lideres.filter(l => l.ativa !== false && (!existente || !mesmoId(l.id, existente.id)));
       const parentAtual = existente ? normalizarId(existente.parent_id) : normalizarId(getCelulaMacroRoot()?.id || '');
-      const parsedDH = parseDiaHorario(existente?.dia_horario || '');
+      const parsedDH = parseMultiplosDiasHorarios(existente?.dia_horario || '');
 
       const bodyHtml = `
         <form id="form-lider" onsubmit="salvarLider(event, ${existente ? `'${existente.id}'` : 'null'})">
@@ -2734,31 +2818,39 @@
             </div>
           </div>
 
-          <div class="form-row" style="margin-bottom:12px;">
+          <div class="form-row" style="margin-bottom:10px;">
             <div class="form-field">
-              <label for="c-dia">Dia da Célula</label>
+              <label for="c-dia">Dia Principal da Célula</label>
               <select id="c-dia">
                 <option value="">Selecione o dia...</option>
-                ${['Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado','Domingo'].map(d => `<option value="${d}" ${parsedDH.dia.toLowerCase() === d.toLowerCase() ? 'selected' : ''}>${d}</option>`).join('')}
+                ${DIAS_SEMANA.map(d => `<option value="${d}" ${parsedDH.principal.dia.toLowerCase() === d.toLowerCase() ? 'selected' : ''}>${d}</option>`).join('')}
               </select>
             </div>
             <div class="form-field">
-              <label for="c-hora">Horário da Célula</label>
+              <label for="c-hora">Horário Principal</label>
               <select id="c-hora">
                 <option value="">Selecione o horário...</option>
-                ${HORARIOS_CELULA.map(h => `<option value="${h}" ${parsedDH.hora === h ? 'selected' : ''}>${h}</option>`).join('')}
+                ${HORARIOS_CELULA.map(h => `<option value="${h}" ${parsedDH.principal.hora === h ? 'selected' : ''}>${h}</option>`).join('')}
               </select>
             </div>
             <div class="form-field">
-              <label for="c-horario">Dia e Horário (Completo)</label>
-              <input type="datetime-local" id="c-horario" value="${parsedDH.datetimeVal}" />
+              <label for="c-horario">Data e Horário (Opcional)</label>
+              <input type="datetime-local" id="c-horario" value="${parsedDH.principal.datetimeVal}" />
             </div>
+          </div>
+
+          <div class="horarios-extra-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:0.8rem;color:var(--rosa-escuro);">🗓️ Dias e Horários Adicionais da Célula</strong>
+              <button type="button" class="btn btn-rosa btn-sm" onclick="criarLinhaHorarioExtra()">+ Adicionar Dia e Horário</button>
+            </div>
+            <div id="lista-horarios-extras"></div>
           </div>
 
           <div class="form-row" style="margin-bottom:12px;">
             <div class="form-field">
               <label for="c-municipio">Município</label>
-              <select id="c-municipio" onchange="atualizarBairrosPorMunicipio('c')">
+              <select id="c-municipio" onchange="atualizarBairrosPorMunicipio('c', true)">
                 <option value="">Selecione...</option>
                 <option value="Salvador">Salvador</option>
                 <option value="Lauro de Freitas">Lauro de Freitas</option>
@@ -2768,24 +2860,24 @@
             </div>
             <div class="form-field" id="box-bairro-select-c">
               <label for="c-bairro">Bairro</label>
-              <select id="c-bairro"></select>
+              <select id="c-bairro" onchange="atualizarBairrosPorMunicipio('c', true)"></select>
             </div>
           </div>
 
           <div class="form-row" id="box-bairro-outros-c" style="display:none;margin-bottom:12px;">
             <div class="form-field">
               <label for="c-municipio-outros">Outro Município</label>
-              <input type="text" id="c-municipio-outros" />
+              <input type="text" id="c-municipio-outros" oninput="atualizarBairrosPorMunicipio('c', true)" />
             </div>
             <div class="form-field">
               <label for="c-bairro-outros">Outro Bairro</label>
-              <input type="text" id="c-bairro-outros" />
+              <input type="text" id="c-bairro-outros" oninput="atualizarBairrosPorMunicipio('c', true)" />
             </div>
           </div>
 
           <div class="form-field" style="margin-bottom:12px;">
             <label for="c-local">Endereço / Localidade (Texto livre)</label>
-            <input type="text" id="c-local" placeholder="Ex: Alphaville I,Salvador" value="${existente?.local || ''}" />
+            <input type="text" id="c-local" placeholder="Ex: Alphaville I,Salvador ou Rua das Flores, 120" value="${existente?.local || ''}" />
           </div>
 
           <div class="form-field">
@@ -2805,7 +2897,8 @@
          <button type="submit" form="form-lider" class="btn btn-rosa">Salvar Célula</button>`
       );
 
-      atualizarBairrosPorMunicipio('c');
+      parsedDH.extras.forEach(ex => criarLinhaHorarioExtra(ex.dia, ex.hora));
+      atualizarBairrosPorMunicipio('c', false);
       if (existente?.local) preencherMunicipioBairroDoEndereco(existente.local, 'c');
     }
 
@@ -2816,8 +2909,8 @@
       const existente = celulaId ? db.lideres.find(c => mesmoId(c.id, celulaId)) : null;
       const parentVal = document.getElementById('c-parent').value;
       const diaHorarioFinal = montarDiaHorarioCelula();
-      const localSelecionado = montarEnderecoCompleto('c');
       const localLivre = document.getElementById('c-local').value.trim();
+      const localSelecionado = montarEnderecoCompleto('c');
 
       const payload = {
         celular_que_lidera: document.getElementById('c-nome-celula').value.trim(),
@@ -2825,7 +2918,7 @@
         geracao: document.getElementById('c-geracao').value,
         parent_id: parentVal ? resolverValorIdSupabase(parentVal, existente) : null,
         dia_horario: diaHorarioFinal,
-        local: localSelecionado || localLivre || '',
+        local: localLivre || localSelecionado || '',
         foto_celula_url: tempFotoCelulaBase64 || (existente?.foto_celula_url || ''),
         ativa: true
       };
@@ -2913,7 +3006,7 @@
     }
 
     // =========================================================================
-    // 8. DISCÍPULAS & JORNADA ESPIRITUAL (COM LINGUAGEM DE AMOR E COR FAVORITA)
+    // 8. DISCÍPULAS & JORNADA ESPIRITUAL
     // =========================================================================
     function renderDiscipulas() {
       const tbody = document.getElementById('tabela-discipulas');
@@ -3606,7 +3699,7 @@
     }
 
     // =========================================================================
-    // 11. CONTROLE DE ACESSOS & DOMÍNIO (COM VISUALIZAÇÃO E ALTERAÇÃO DE SENHA)
+    // 11. CONTROLE DE ACESSOS & DOMÍNIO
     // =========================================================================
     function renderTabelaAcessos() {
       const listaPerfis = document.getElementById('lista-perfis-lideranca');
