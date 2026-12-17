@@ -460,6 +460,10 @@
       border-radius: 14px;
       padding: 16px;
       position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .stat-card.gold-highlight {
@@ -476,6 +480,7 @@
       font-size: 0.78rem;
       color: var(--cinza);
       font-weight: 600;
+      padding-right: 26px;
     }
 
     .stat-card .value {
@@ -1542,6 +1547,26 @@
 
     let ultimoIdGerado = 0;
 
+    // Opções de Linguagem de Amor e Horários
+    const LINGUAGENS_AMOR = [
+      "Palavras de Afirmação",
+      "Tempo de Qualidade",
+      "Presentes",
+      "Atos de Serviço",
+      "Toque Físico",
+      "Outros"
+    ];
+
+    const HORARIOS_CELULA = (() => {
+      const lista = [];
+      for (let h = 6; h <= 23; h++) {
+        const hh = String(h).padStart(2, '0');
+        lista.push(`${hh}:00`);
+        lista.push(`${hh}:30`);
+      }
+      return lista;
+    })();
+
     // Bairros atualizados de Salvador (incluindo Alphaville I e Alphaville II)
     const BAIRROS_SALVADOR = [
       "Acupe","Aeroporto","Águas Claras","Alphaville I","Alphaville II","Alto da Terezinha","Alto das Pombas","Alto do Cabrito","Alto do Coqueirinho","Amaralina","Areia Branca","Arenoso","Arraial do Retiro","Bairro da Paz","Baixa de Quintas","Barbalho","Barra","Barreiras","Barris","Beiru/Tancredo Neves","Boa Viagem","Boa Vista de Brotas","Boa Vista de São Caetano","Boca da Mata","Boca do Rio","Bom Juá","Bonfim","Brotas","Cabula","Cabula VI","Caixa D'Água","Cajazeiras II","Cajazeiras IV","Cajazeiras V","Cajazeiras VI","Cajazeiras VII","Cajazeiras VIII","Cajazeiras X","Cajazeiras XI","Calabar","Calabetão","Calçada","Caminho das Árvores","Caminho de Areia","Campinas de Pirajá","Canabrava","Candeal","Canela","Capelinha","Cassange","Castelo Branco","Centro","Centro Administrativo da Bahia","Centro Histórico","Chame-Chame","Chapada do Rio Vermelho","Cidade Nova","Colinas de Periperi","Comércio","Cosme de Farias","Costa Azul","Coutos","Curuzu","Dois de Julho","Dom Avelar","Engenho Velho da Federação","Engenho Velho de Brotas","Engomadeira","Fazenda Coutos","Fazenda Grande do Retiro","Federação","Garcia","Graça","Granjas Rurais Presidente Vargas","Horto Florestal","IAPI","Ilha Amarela","Ilha de Bom Jesus dos Passos","Ilha de Maré","Ilha dos Frades","Imbuí","Itacaranha","Itaigara","Itapuã","Jardim das Margaridas","Jardim Nova Esperança","Jardim Santo Inácio","Liberdade","Lobato","Luiz Anselmo","Marechal Rondon","Mares","Massaranduba","Mata Escura","Matatu","Monte Serrat","Mussurunga","Narandiba","Nordeste de Amaralina","Novo Horizonte","Ondina","Palestina","Paripe","Patamares","Pau da Lima","Pau Miúdo","Pernambués","Pero Vaz","Piatã","Pirajá","Pituaçu","Pituba","Aquarius","Plataforma","Porto Seco Pirajá","Praia do Flamengo","Praia Grande","Resgate","Ribeira","Rio Sena","Rio Vermelho","Roma","Saboeiro","Santa Cruz","Santa Mônica","Santo Antônio","São Caetano","São Cristóvão","São Gonçalo","São Marcos","São Rafael","São Tomé de Paripe","Saramandaia","Sete de Abril","Stella Maris","Stiep","Sussuarana","Tancredo Neves","Tororó","Uruguai","Valéria","Vila Canária","Vila Laura","Vila Ruy Barbosa","Vista Alegre","Vitória"
@@ -1574,6 +1599,13 @@
         return `<div class="foto-disc"><img src="${fotoUrl}" alt="${nome}" onerror="this.parentElement.textContent='${iniciais(nome)}'" /></div>`;
       }
       return `<div class="foto-disc">${iniciais(nome)}</div>`;
+    }
+
+    function toggleLinguagemAmorOutros(prefixo = 'f') {
+      const sel = document.getElementById(`${prefixo}-linguagem-amor`);
+      const box = document.getElementById(`box-linguagem-outros-${prefixo}`);
+      if (!sel || !box) return;
+      box.style.display = sel.value === 'Outros' ? 'flex' : 'none';
     }
 
     function atualizarBairrosPorMunicipio(prefixo = 'f') {
@@ -1672,23 +1704,49 @@
     }
 
     function parseDiaHorario(texto) {
-      if (!texto) return { dia: '', hora: '' };
+      if (!texto) return { dia: '', hora: '', datetimeVal: '' };
       const str = String(texto).trim();
-      const partes = str.split(/\s+(?:às|as|-|@)\s+/i);
-      if (partes.length >= 2) {
-        return { dia: partes[0].trim(), hora: partes.slice(1).join(' ').trim() };
+
+      let datetimeVal = '';
+      const matchIso = str.match(/(\d{4}-\d{2}-\d{2})[T\s](\d{2}:\d{2})/);
+      if (matchIso) {
+        datetimeVal = `${matchIso[1]}T${matchIso[2]}`;
+      } else {
+        const matchBr = str.match(/(\d{2})\/(\d{2})\/(\d{4})(?:\s*(?:às|as|-|@)?\s*(\d{2}:\d{2}))?/i);
+        if (matchBr) {
+          datetimeVal = `${matchBr[3]}-${matchBr[2]}-${matchBr[1]}T${matchBr[4] || '19:00'}`;
+        }
       }
-      return { dia: str, hora: '' };
+
+      const matchHora = str.match(/(\d{2})[:h](\d{2})/i);
+      const hora = matchHora ? `${matchHora[1]}:${matchHora[2]}` : '';
+
+      const partes = str.split(/\s+(?:às|as|-|@)\s+/i);
+      const dia = partes.length >= 2 ? partes[0].trim() : str;
+
+      return { dia, hora, datetimeVal };
+    }
+
+    function formatarDatetimeLocalParaTexto(val) {
+      if (!val) return '';
+      const [dataPart, horaPart] = String(val).split('T');
+      if (!dataPart) return '';
+      const [ano, mes, dia] = dataPart.split('-');
+      if (!ano || !mes || !dia) return val;
+      return horaPart ? `${dia}/${mes}/${ano} às ${horaPart.slice(0, 5)}` : `${dia}/${mes}/${ano}`;
     }
 
     function montarDiaHorarioCelula() {
       const dia = document.getElementById('c-dia')?.value.trim() || '';
       const hora = document.getElementById('c-hora')?.value.trim() || '';
-      const livre = document.getElementById('c-horario')?.value.trim() || '';
+      const calVal = document.getElementById('c-horario')?.value.trim() || '';
+      const calTexto = formatarDatetimeLocalParaTexto(calVal);
+
       if (dia && hora) return `${dia} às ${hora}`;
+      if (calTexto) return calTexto;
       if (dia) return dia;
       if (hora) return hora;
-      return livre;
+      return '';
     }
 
     function gerarNovoId() {
@@ -1938,19 +1996,41 @@
       const totalDiscipulasCadastradas = discipulasUnicas.length;
 
       const setLideresUnicas = new Set();
-      celulasReaisAtivas.forEach(c => {
-        if (c.nome && normalizarNome(c.nome) !== nomeMacroNorm) {
-          setLideresUnicas.add(normalizarNome(c.nome));
-        }
-      });
-      discipulasUnicas.forEach(d => {
-        if (isCargoLider(d.nivel_lideranca)) {
-          setLideresUnicas.add(normalizarNome(d.nome));
-        }
-      });
-      const totalLideres = setLideresUnicas.size;
+      const listaLideresDetalhes = [];
 
-      const totalDiscipulasNaoLideres = discipulasUnicas.filter(d => !setLideresUnicas.has(normalizarNome(d.nome))).length;
+      celulasReaisAtivas.forEach(c => {
+        const k = normalizarNome(c.nome);
+        if (c.nome && k !== nomeMacroNorm && !setLideresUnicas.has(k)) {
+          setLideresUnicas.add(k);
+          const discMatch = discipulasUnicas.find(d => normalizarNome(d.nome) === k);
+          listaLideresDetalhes.push({
+            nome: c.nome,
+            telefone: discMatch?.telefone || '—',
+            celula: c.celular_que_lidera || '—',
+            hierarquia: c.geracao || discMatch?.nivel_lideranca || 'Líder',
+            foto_url: discMatch?.foto_url || c.foto_celula_url || ''
+          });
+        }
+      });
+
+      discipulasUnicas.forEach(d => {
+        const k = normalizarNome(d.nome);
+        if (isCargoLider(d.nivel_lideranca) && !setLideresUnicas.has(k)) {
+          setLideresUnicas.add(k);
+          const cel = db.lideres.find(l => mesmoId(l.id, d.lider_id));
+          listaLideresDetalhes.push({
+            nome: d.nome,
+            telefone: d.telefone || '—',
+            celula: cel ? cel.celular_que_lidera : '—',
+            hierarquia: d.nivel_lideranca || 'Líder',
+            foto_url: d.foto_url || ''
+          });
+        }
+      });
+
+      const totalLideres = setLideresUnicas.size;
+      const listaDiscipulasNaoLideres = discipulasUnicas.filter(d => !setLideresUnicas.has(normalizarNome(d.nome)));
+      const totalDiscipulasNaoLideres = listaDiscipulasNaoLideres.length;
 
       const setCoberturaGeral = new Set(setLideresUnicas);
       discipulasUnicas.forEach(d => setCoberturaGeral.add(normalizarNome(d.nome)));
@@ -1968,7 +2048,9 @@
         batizadas,
         naoBatizadas,
         celulasReaisAtivas,
-        discipulasUnicas
+        discipulasUnicas,
+        listaLideresDetalhes,
+        listaDiscipulasNaoLideres
       };
     }
 
@@ -2217,7 +2299,7 @@
     }
 
     // =========================================================================
-    // 6. DASHBOARD & ÁRVORE GERACIONAL
+    // 6. DASHBOARD & ÁRVORE GERACIONAL (COM BOTÃO VER MAIS EM TODOS OS CARDS)
     // =========================================================================
     function renderDashboard() {
       const m = calcularMetricasCobertura();
@@ -2228,52 +2310,76 @@
 
       document.getElementById('stats-grid').innerHTML = `
         <div class="stat-card gold-highlight">
-          <div class="label">Nº de Células</div>
-          <div class="value">${m.numCelulas}</div>
-          <div class="sub-desc">Organização: Macrocélula Aleluia</div>
-          <div class="icon">🏠</div>
+          <div>
+            <div class="label">Nº de Células</div>
+            <div class="value">${m.numCelulas}</div>
+            <div class="sub-desc">Organização: Macrocélula Aleluia</div>
+            <div class="icon">🏠</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="abrirModalListaCard('celulas')">Ver Mais</button>
         </div>
         <div class="stat-card">
-          <div class="label">Total de Discípulas Cadastradas</div>
-          <div class="value">${m.totalDiscipulasCadastradas}</div>
-          <div class="sub-desc">Cadastros únicos nas células</div>
-          <div class="icon">🌸</div>
+          <div>
+            <div class="label">Total de Discípulas Cadastradas</div>
+            <div class="value">${m.totalDiscipulasCadastradas}</div>
+            <div class="sub-desc">Cadastros únicos nas células</div>
+            <div class="icon">🌸</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="abrirModalListaCard('discipulas')">Ver Mais</button>
         </div>
         <div class="stat-card gold-highlight">
-          <div class="label">Total de Líderes</div>
-          <div class="value">${m.totalLideres}</div>
-          <div class="sub-desc">Líderes de célula / G12 / 144</div>
-          <div class="icon">👑</div>
+          <div>
+            <div class="label">Total de Líderes</div>
+            <div class="value">${m.totalLideres}</div>
+            <div class="sub-desc">Líderes de célula / G12 / 144</div>
+            <div class="icon">👑</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="abrirModalListaCard('lideres')">Ver Mais</button>
         </div>
         <div class="stat-card">
-          <div class="label">Discípulas (Não Líderes)</div>
-          <div class="value">${m.totalDiscipulasNaoLideres}</div>
-          <div class="sub-desc">Em formação nas células</div>
-          <div class="icon">👥</div>
+          <div>
+            <div class="label">Discípulas (Não Líderes)</div>
+            <div class="value">${m.totalDiscipulasNaoLideres}</div>
+            <div class="sub-desc">Em formação nas células</div>
+            <div class="icon">👥</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="abrirModalListaCard('nao-lideres')">Ver Mais</button>
         </div>
         <div class="stat-card">
-          <div class="label">Batizadas</div>
-          <div class="value">${m.batizadas}</div>
-          <div class="sub-desc">Batismo nas águas</div>
-          <div class="icon">💧</div>
+          <div>
+            <div class="label">Batizadas</div>
+            <div class="value">${m.batizadas}</div>
+            <div class="sub-desc">Batismo nas águas</div>
+            <div class="icon">💧</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="abrirModalListaCard('batizadas')">Ver Mais</button>
         </div>
         <div class="stat-card alert-highlight">
-          <div class="label">Não Batizadas</div>
-          <div class="value">${m.naoBatizadas}</div>
-          <div class="sub-desc">Aguardando batismo nas águas</div>
-          <div class="icon">🕊️</div>
+          <div>
+            <div class="label">Não Batizadas</div>
+            <div class="value">${m.naoBatizadas}</div>
+            <div class="sub-desc">Aguardando batismo nas águas</div>
+            <div class="icon">🕊️</div>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" style="width:100%;" onclick="abrirModalListaCard('nao-batizadas')">Ver Mais</button>
         </div>
         <div class="stat-card">
-          <div class="label">UV Concluídas</div>
-          <div class="value">${uvConcluidas}</div>
-          <div class="sub-desc">Universidade da Vida</div>
-          <div class="icon">🎓</div>
+          <div>
+            <div class="label">UV Concluídas</div>
+            <div class="value">${uvConcluidas}</div>
+            <div class="sub-desc">Universidade da Vida</div>
+            <div class="icon">🎓</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="abrirModalListaCard('uv')">Ver Mais</button>
         </div>
         <div class="stat-card">
-          <div class="label">Culto Regular</div>
-          <div class="value">${cultoRegularSim}</div>
-          <div class="sub-desc">Frequentam regularmente</div>
-          <div class="icon">⛪</div>
+          <div>
+            <div class="label">Culto Regular</div>
+            <div class="value">${cultoRegularSim}</div>
+            <div class="sub-desc">Frequentam regularmente</div>
+            <div class="icon">⛪</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="abrirModalListaCard('culto')">Ver Mais</button>
         </div>`;
 
       const cdAindaNao = discipulas.filter(d => d.cd === 'Ainda não fez' || !d.cd).length;
@@ -2291,6 +2397,60 @@
         <div class="cd-item-box"><div class="cd-item-header"><h4>Concluídos</h4><span class="val">${cdConcluidas}</span></div><button type="button" class="btn btn-rosa btn-sm" onclick="abrirModalListaCD('Concluído')">Ver Mais</button></div>
         <div class="cd-item-box desistiu-box"><div class="cd-item-header"><h4>Desistiu</h4><span class="val">${cdDesistiu}</span></div><button type="button" class="btn btn-danger btn-sm" onclick="abrirModalListaCD('Desistiu')">Ver Mais</button></div>
       `;
+    }
+
+    function abrirModalListaCard(tipo) {
+      const m = calcularMetricasCobertura();
+      let titulo = '';
+      let htmlLista = '';
+
+      const renderTabelaDisc = (arr) => {
+        if (!arr.length) return '<div class="empty-state"><p>Nenhum registro encontrado.</p></div>';
+        return `<div class="table-wrap"><table><thead><tr><th>Foto</th><th>Nome</th><th>Contato</th><th>Célula</th><th>Hierarquia</th></tr></thead><tbody>
+          ${arr.map(disc => {
+            const lider = db.lideres.find(l => mesmoId(l.id, disc.lider_id));
+            return `<tr><td>${renderAvatarDisc(disc.foto_url, disc.nome)}</td><td><strong>${disc.nome}</strong></td><td>${disc.telefone || '—'}</td><td>${lider ? lider.celular_que_lidera : '—'}</td><td><span class="badge badge-rosa">${disc.nivel_lideranca || 'Discípula'}</span></td></tr>`;
+          }).join('')}
+        </tbody></table></div>`;
+      };
+
+      if (tipo === 'celulas') {
+        titulo = `🏠 Células Ativas (${m.celulasReaisAtivas.length})`;
+        htmlLista = m.celulasReaisAtivas.length ? `
+          <div class="table-wrap"><table><thead><tr><th>Célula</th><th>Líder</th><th>Geração</th><th>Dia e Horário</th><th>Local</th></tr></thead><tbody>
+            ${m.celulasReaisAtivas.map(c => `<tr><td><strong>${c.celular_que_lidera || 'Célula'}</strong></td><td>${c.nome || '—'}</td><td><span class="badge badge-dourado">${c.geracao || '—'}</span></td><td>${c.dia_horario || 'A definir'}</td><td>${c.local || 'Não informado'}</td></tr>`).join('')}
+          </tbody></table></div>` : '<div class="empty-state"><p>Nenhuma célula ativa encontrada.</p></div>';
+      } else if (tipo === 'discipulas') {
+        titulo = `🌸 Total de Discípulas Cadastradas (${m.discipulasUnicas.length})`;
+        htmlLista = renderTabelaDisc(m.discipulasUnicas);
+      } else if (tipo === 'lideres') {
+        titulo = `👑 Total de Líderes (${m.listaLideresDetalhes.length})`;
+        htmlLista = m.listaLideresDetalhes.length ? `
+          <div class="table-wrap"><table><thead><tr><th>Foto</th><th>Nome</th><th>Contato</th><th>Célula</th><th>Hierarquia</th></tr></thead><tbody>
+            ${m.listaLideresDetalhes.map(l => `<tr><td>${renderAvatarDisc(l.foto_url, l.nome)}</td><td><strong>${l.nome}</strong></td><td>${l.telefone}</td><td>${l.celula}</td><td><span class="badge badge-dourado">${l.hierarquia}</span></td></tr>`).join('')}
+          </tbody></table></div>` : '<div class="empty-state"><p>Nenhuma líder encontrada.</p></div>';
+      } else if (tipo === 'nao-lideres') {
+        titulo = `👥 Discípulas (Não Líderes) (${m.listaDiscipulasNaoLideres.length})`;
+        htmlLista = renderTabelaDisc(m.listaDiscipulasNaoLideres);
+      } else if (tipo === 'batizadas') {
+        const arr = m.discipulasUnicas.filter(d => isBatizadaRegistro(d));
+        titulo = `💧 Batizadas (${arr.length})`;
+        htmlLista = renderTabelaDisc(arr);
+      } else if (tipo === 'nao-batizadas') {
+        const arr = m.discipulasUnicas.filter(d => !isBatizadaRegistro(d));
+        titulo = `🕊️ Não Batizadas (${arr.length})`;
+        htmlLista = renderTabelaDisc(arr);
+      } else if (tipo === 'uv') {
+        const arr = m.discipulasUnicas.filter(d => d.uv === 'Sim');
+        titulo = `🎓 UV Concluídas (${arr.length})`;
+        htmlLista = renderTabelaDisc(arr);
+      } else if (tipo === 'culto') {
+        const arr = m.discipulasUnicas.filter(d => d.culto_regular === 'Sim');
+        titulo = `⛪ Culto Regular (${arr.length})`;
+        htmlLista = renderTabelaDisc(arr);
+      }
+
+      abrirModal(titulo, htmlLista, `<button type="button" class="btn btn-outline" onclick="fecharModal()">Fechar</button>`);
     }
 
     function abrirModalListaCD(nivel) {
@@ -2485,7 +2645,7 @@
     }
 
     // =========================================================================
-    // 7. CÉLULAS & LIDERANÇA
+    // 7. CÉLULAS & LIDERANÇA (HORÁRIO EM DROPDOWN & COMPLETO EM CALENDÁRIO)
     // =========================================================================
     function renderPastasCelulas() {
       const container = document.getElementById('grid-pastas-celulas');
@@ -2584,11 +2744,14 @@
             </div>
             <div class="form-field">
               <label for="c-hora">Horário da Célula</label>
-              <input type="text" id="c-hora" placeholder="Ex: 19h30 ou 19:30" value="${parsedDH.hora}" />
+              <select id="c-hora">
+                <option value="">Selecione o horário...</option>
+                ${HORARIOS_CELULA.map(h => `<option value="${h}" ${parsedDH.hora === h ? 'selected' : ''}>${h}</option>`).join('')}
+              </select>
             </div>
             <div class="form-field">
               <label for="c-horario">Dia e Horário (Completo)</label>
-              <input type="text" id="c-horario" placeholder="Ex: Terça-feira às 19h30" value="${existente?.dia_horario || ''}" />
+              <input type="datetime-local" id="c-horario" value="${parsedDH.datetimeVal}" />
             </div>
           </div>
 
@@ -2750,7 +2913,7 @@
     }
 
     // =========================================================================
-    // 8. DISCÍPULAS & JORNADA ESPIRITUAL
+    // 8. DISCÍPULAS & JORNADA ESPIRITUAL (COM LINGUAGEM DE AMOR E COR FAVORITA)
     // =========================================================================
     function renderDiscipulas() {
       const tbody = document.getElementById('tabela-discipulas');
@@ -2821,6 +2984,11 @@
       const celulasOpcoes = getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c));
       const celulaSelecionada = existente ? existente.lider_id : (celulasOpcoes[0]?.id || '');
 
+      const lingAtual = existente?.linguagem_amor || '';
+      const lingEhPadrao = !lingAtual || LINGUAGENS_AMOR.includes(lingAtual);
+      const lingSelectVal = lingEhPadrao ? lingAtual : 'Outros';
+      const lingOutrosVal = lingEhPadrao ? '' : lingAtual;
+
       const bodyHtml = `
         <form id="form-discipula" onsubmit="salvarDiscipula(event, ${existente ? `'${existente.id}'` : 'null'})">
           <div class="form-row" style="margin-bottom:12px;">
@@ -2849,6 +3017,24 @@
                 <option value="144" ${existente?.nivel_lideranca === '144' ? 'selected' : ''}>144</option>
                 <option value="1728" ${existente?.nivel_lideranca === '1728' ? 'selected' : ''}>1728</option>
               </select>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom:12px;">
+            <div class="form-field">
+              <label for="f-linguagem-amor">Linguagem de Amor</label>
+              <select id="f-linguagem-amor" onchange="toggleLinguagemAmorOutros('f')">
+                <option value="">Selecione...</option>
+                ${LINGUAGENS_AMOR.map(l => `<option value="${l}" ${lingSelectVal === l ? 'selected' : ''}>${l}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-field" id="box-linguagem-outros-f" style="display:${lingSelectVal === 'Outros' ? 'flex' : 'none'};">
+              <label for="f-linguagem-amor-outros">Qual Linguagem de Amor?</label>
+              <input type="text" id="f-linguagem-amor-outros" value="${lingOutrosVal}" placeholder="Digite a linguagem de amor" />
+            </div>
+            <div class="form-field">
+              <label for="f-cor-favorita">Cor Favorita</label>
+              <input type="text" id="f-cor-favorita" value="${existente?.cor_favorita || ''}" placeholder="Ex: Rosa, Azul, Lilás..." />
             </div>
           </div>
 
@@ -2972,11 +3158,18 @@
       const celIdEscolhida = document.getElementById('f-celula').value;
       const batizadaVal = document.getElementById('f-batizada').value === 'Sim';
 
+      const lingSel = document.getElementById('f-linguagem-amor')?.value || '';
+      const lingOutros = document.getElementById('f-linguagem-amor-outros')?.value.trim() || '';
+      const linguagemAmorFinal = lingSel === 'Outros' ? (lingOutros || 'Outros') : lingSel;
+      const corFavoritaFinal = document.getElementById('f-cor-favorita')?.value.trim() || '';
+
       const payload = {
         nome: document.getElementById('f-nome').value.trim(),
         telefone: document.getElementById('f-telefone').value.trim(),
         lider_id: resolverValorIdSupabase(celIdEscolhida, existente),
         nivel_lideranca: document.getElementById('f-hierarquia').value,
+        linguagem_amor: linguagemAmorFinal,
+        cor_favorita: corFavoritaFinal,
         endereco: montarEnderecoCompleto('f') || (existente?.endereco || ''),
         data_nascimento: document.getElementById('f-nascimento').value || null,
         batizada: batizadaVal,
