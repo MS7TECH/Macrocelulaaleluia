@@ -3,1126 +3,353 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Macrocélula Aleluia • PIBB Ministério Mulheres de Fé</title>
+  <title>Macrocélula Aleluia • Gestão G12</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     :root {
-      --rosa: #D0397C;
-      --rosa-escuro: #A3235C;
-      --rosa-claro: #FDF3F8;
-      --rosa-medio: #F3D1E2;
+      --rosa-escuro: #9D174D;
+      --rosa-medio: #F472B6;
+      --rosa-claro: #FDF2F8;
       --dourado: #D4AF37;
-      --dourado-claro: #FFFBEB;
-      --preto: #18181B;
+      --preto: #0F172A;
       --cinza: #64748B;
-      --borda: #E5E7EB;
+      --borda: #E2E8F0;
       --branco: #FFFFFF;
-      --bg: #FAF7F9;
-      --verde: #16A34A;
-      --vermelho: #DC2626;
-      --azul: #1E63B5;
-      --whatsapp: #25D366;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: #F8FAFC; color: var(--preto); }
 
-    body {
-      background: var(--bg);
-      color: var(--preto);
-      min-height: 100vh;
-    }
-
-    /* ================= TELA DE LOGIN ================= */
+    /* ================= LOGIN ================= */
     #login-screen {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: radial-gradient(circle at top right, #FCE7F3, #FAF7F9 55%, #FEF9C3 120%);
+      background: linear-gradient(135deg, #FDF2F8 0%, #FFFDF5 100%);
     }
 
     .login-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 400px;
       background: var(--branco);
-      border: 1px solid var(--rosa-medio);
+      border: 1px solid var(--borda);
       border-radius: 20px;
-      padding: 32px 28px;
-      box-shadow: 0 20px 45px rgba(208, 57, 124, 0.12);
+      padding: 28px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
     }
 
-    .login-brand {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    .login-brand img {
-      width: 76px;
-      height: 76px;
-      object-fit: cover;
-      border-radius: 50%;
-      border: 3px solid var(--dourado);
-      margin-bottom: 10px;
-    }
-
-    .login-brand h1 {
-      font-size: 1.25rem;
-      color: var(--rosa-escuro);
-    }
-
-    .login-brand p {
-      font-size: 0.82rem;
-      color: var(--cinza);
-      margin-top: 4px;
-    }
+    .login-brand { text-align: center; margin-bottom: 18px; }
+    .login-brand img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; margin-bottom: 8px; }
+    .login-brand h1 { font-size: 1.25rem; color: var(--rosa-escuro); }
+    .login-brand p { font-size: 0.8rem; color: var(--cinza); }
 
     .db-status-pill {
-      display: block;
-      text-align: center;
       font-size: 0.78rem;
-      font-weight: 600;
-      padding: 9px 12px;
-      border-radius: 10px;
-      margin-bottom: 10px;
-      background: #F1F5F9;
-      color: var(--cinza);
-      word-break: break-word;
-    }
-
-    .db-status-pill.online {
-      background: #DCFCE7;
-      color: #166534;
-    }
-
-    .db-status-pill.error {
-      background: #FEE2E2;
-      color: #991B1B;
-    }
-
-    .login-retry-row {
-      display: flex;
-      justify-content: flex-end;
-      margin-bottom: 14px;
-    }
-
-    .form-field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-    }
-
-    .form-field label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--preto);
-    }
-
-    .form-field input,
-    .form-field select,
-    .form-field textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--borda);
-      border-radius: 10px;
-      font-size: 0.88rem;
-      background: var(--branco);
-      color: var(--preto);
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .form-field input:focus,
-    .form-field select:focus,
-    .form-field textarea:focus {
-      border-color: var(--rosa);
-    }
-
-    .form-field textarea {
-      min-height: 85px;
-      resize: vertical;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px;
-    }
-
-    .horarios-extra-box {
-      border: 1px solid var(--rosa-medio);
-      background: var(--rosa-claro);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
-    .horario-extra-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 8px;
-      align-items: center;
-      margin-top: 8px;
-    }
-
-    /* ================= BOTÕES & BADGES ================= */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 15px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      transition: all 0.2s;
-    }
-
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.76rem;
-      border-radius: 8px;
-    }
-
-    .btn-rosa {
-      background: var(--rosa);
-      color: #FFF;
-    }
-
-    .btn-rosa:hover:not(:disabled) {
-      background: var(--rosa-escuro);
-    }
-
-    .btn-dourado {
-      background: var(--dourado);
-      color: #18181B;
-    }
-
-    .btn-dourado:hover:not(:disabled) {
-      filter: brightness(0.95);
-    }
-
-    .btn-outline {
-      background: var(--branco);
-      border-color: var(--borda);
-      color: var(--preto);
-    }
-
-    .btn-outline:hover:not(:disabled) {
-      border-color: var(--rosa);
-      color: var(--rosa);
-    }
-
-    .btn-danger {
-      background: #FEF2F2;
-      border-color: #FECACA;
-      color: var(--vermelho);
-    }
-
-    .btn-danger-solid {
-      background: var(--vermelho);
-      color: #FFF;
-    }
-
-    .btn-whatsapp {
-      background: var(--whatsapp);
-      color: #FFF;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
+      padding: 8px 12px;
       border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
+      background: #F1F5F9;
+      color: var(--preto);
+      text-align: center;
+      margin-bottom: 8px;
+      font-weight: 600;
     }
+    .db-status-pill.online { background: #DCFCE7; color: #166534; }
+    .db-status-pill.error { background: #FEE2E2; color: #991B1B; }
+    .login-retry-row { display: flex; justify-content: center; margin-bottom: 14px; }
 
-    .badge-rosa { background: var(--rosa-claro); color: var(--rosa-escuro); border: 1px solid var(--rosa-medio); }
-    .badge-dourado { background: var(--dourado-claro); color: #785A0A; border: 1px solid #F3E3B2; }
-    .badge-success { background: #DCFCE7; color: #166534; }
-    .badge-warning { background: #FEF3C7; color: #92400E; }
-    .badge-danger { background: #FEE2E2; color: #991B1B; }
-    .badge-info { background: #DBEAFE; color: #1E40AF; }
-    .badge-cinza { background: #F1F5F9; color: #475569; }
-
-    /* ================= LAYOUT PRINCIPAL ================= */
-    #app {
-      display: none;
-      min-height: 100vh;
-    }
-
-    .layout-shell {
-      display: flex;
-      min-height: 100vh;
-    }
+    /* ================= LAYOUT ================= */
+    #app { display: none; min-height: 100vh; }
+    .layout-shell { display: flex; min-height: 100vh; }
 
     .sidebar {
-      width: 260px;
+      width: 255px;
       background: var(--branco);
       border-right: 1px solid var(--borda);
+      padding: 18px 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       position: fixed;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      z-index: 90;
+      top: 0; left: 0; bottom: 0;
+      z-index: 120;
       transition: transform 0.25s ease;
     }
 
-    .sidebar-brand {
-      padding: 20px 18px;
-      border-bottom: 1px solid var(--borda);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .sidebar-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; padding: 0 6px; }
+    .sidebar-brand img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+    .sidebar-brand h2 { font-size: 0.95rem; color: var(--rosa-escuro); }
+    .sidebar-brand span { font-size: 0.72rem; color: var(--cinza); }
 
-    .sidebar-brand img {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid var(--dourado);
-    }
-
-    .sidebar-brand h2 {
-      font-size: 0.96rem;
-      color: var(--rosa-escuro);
-    }
-
-    .sidebar-brand span {
-      font-size: 0.72rem;
-      color: var(--cinza);
-    }
-
-    .nav-list {
-      padding: 14px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      overflow-y: auto;
-    }
-
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
     .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
       padding: 10px 12px;
       border-radius: 10px;
       font-size: 0.86rem;
       font-weight: 600;
-      color: var(--preto);
+      color: #334155;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .nav-item:hover {
-      background: var(--rosa-claro);
-      color: var(--rosa);
-    }
-
-    .nav-item.active {
-      background: var(--rosa);
-      color: #FFF;
-    }
-
-    .sidebar-footer {
-      padding: 14px;
-      border-top: 1px solid var(--borda);
       display: flex;
-      flex-direction: column;
+      align-items: center;
       gap: 8px;
     }
+    .nav-item:hover { background: var(--rosa-claro); color: var(--rosa-escuro); }
+    .nav-item.active { background: var(--rosa-claro); color: var(--rosa-escuro); border-left: 3px solid var(--rosa-escuro); }
 
-    .sync-indicator {
-      display: block;
-      text-align: center;
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 8px;
-    }
-
+    .sidebar-footer { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--borda); }
+    .sync-indicator { font-size: 0.75rem; font-weight: 700; padding: 6px 10px; border-radius: 8px; text-align: center; }
     .sync-indicator.online { background: #DCFCE7; color: #166534; }
-    .sync-indicator.loading { background: #FEF3C7; color: #92400E; }
+    .sync-indicator.loading { background: #FEF9C3; color: #854D0E; }
     .sync-indicator.error { background: #FEE2E2; color: #991B1B; }
 
-    .main-area {
-      flex: 1;
-      margin-left: 260px;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
+    .main-area { flex: 1; margin-left: 255px; display: flex; flex-direction: column; min-width: 0; }
     .topbar {
+      height: 64px;
       background: var(--branco);
       border-bottom: 1px solid var(--borda);
-      padding: 14px 24px;
+      padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 80;
-      flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 90;
     }
-
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .menu-toggle {
-      display: none;
-      background: var(--rosa-claro);
-      border: 1px solid var(--rosa-medio);
-      color: var(--rosa-escuro);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 1rem;
-      cursor: pointer;
-    }
-
-    .user-chip {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .menu-toggle { display: none; background: #F1F5F9; border: none; border-radius: 8px; padding: 6px 10px; font-size: 1rem; cursor: pointer; }
+    .user-chip { display: flex; align-items: center; gap: 10px; }
     .user-avatar {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--rosa);
-      color: #FFF;
-      font-weight: 700;
-      font-size: 0.82rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--rosa-claro); color: var(--rosa-escuro);
+      font-weight: 700; font-size: 0.8rem;
+      display: flex; align-items: center; justify-content: center;
     }
 
-    .content-container {
-      padding: 24px;
-      max-width: 1380px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .page {
-      display: none;
-    }
-
-    .page.active {
-      display: block;
-    }
+    .content-container { padding: 20px; max-width: 1380px; width: 100%; margin: 0 auto; }
+    .page { display: none; }
+    .page.active { display: block; }
 
     .section-card {
       background: var(--branco);
       border: 1px solid var(--borda);
       border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+      padding: 18px;
+      margin-bottom: 18px;
     }
-
     .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
     }
+    .section-header h3 { font-size: 1rem; color: var(--rosa-escuro); }
 
-    .section-header h3 {
-      font-size: 1rem;
-      color: var(--preto);
+    /* ================= BOTÕES & BADGES ================= */
+    .btn {
+      border: none; border-radius: 10px; padding: 8px 14px;
+      font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none;
     }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
+    .btn-rosa { background: var(--rosa-escuro); color: #FFF; }
+    .btn-rosa:hover { background: #831843; }
+    .btn-dourado { background: var(--dourado); color: #1E293B; }
+    .btn-outline { background: #FFF; color: var(--preto); border: 1px solid var(--borda); }
+    .btn-outline:hover { background: #F8FAFC; }
+    .btn-danger { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+    .btn-danger-solid { background: #DC2626; color: #FFF; }
+    .btn-whatsapp { background: #16A34A; color: #FFF; }
 
-    /* ================= STATS & CD ================= */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .badge-rosa { background: var(--rosa-claro); color: var(--rosa-escuro); }
+    .badge-dourado { background: #FEF9C3; color: #854D0E; }
+    .badge-success { background: #DCFCE7; color: #166534; }
+    .badge-warning { background: #FEF3C7; color: #92400E; }
+    .badge-info { background: #DBEAFE; color: #1E40AF; }
+    .badge-danger { background: #FEE2E2; color: #991B1B; }
+    .badge-cinza { background: #F1F5F9; color: #475569; }
+
+    /* ================= FORMULÁRIOS & TABELAS ================= */
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .form-field { display: flex; flex-direction: column; gap: 5px; }
+    .form-field label { font-size: 0.78rem; font-weight: 700; color: #334155; }
+    .form-field input, .form-field select, .form-field textarea {
+      padding: 8px 10px; border: 1px solid var(--borda); border-radius: 10px;
+      font-size: 0.84rem; background: #FFF; color: var(--preto);
     }
+    .form-field textarea { min-height: 76px; resize: vertical; }
 
-    .stat-card {
-      background: var(--branco);
-      border: 1px solid var(--borda);
-      border-radius: 14px;
-      padding: 16px;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .stat-card.gold-highlight {
-      border-color: #F3E3B2;
-      background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 100%);
-    }
-
-    .stat-card.alert-highlight {
-      border-color: #FECACA;
-      background: linear-gradient(180deg, #FFF5F5 0%, #FFFFFF 100%);
-    }
-
-    .stat-card .label {
-      font-size: 0.78rem;
-      color: var(--cinza);
-      font-weight: 600;
-      padding-right: 26px;
-    }
-
-    .stat-card .value {
-      font-size: 1.7rem;
-      font-weight: 800;
-      color: var(--preto);
-      margin: 6px 0 2px;
-    }
-
-    .stat-card .sub-desc {
-      font-size: 0.72rem;
-      color: var(--cinza);
-    }
-
-    .stat-card .icon {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      font-size: 1.3rem;
-    }
-
-    .cd-grid-stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-    }
-
-    .cd-item-box {
-      border: 1px solid var(--borda);
+    .horarios-extra-box {
+      border: 1px dashed var(--rosa-medio);
+      background: #FFFDF9;
       border-radius: 12px;
-      padding: 12px;
-      background: #FAFAFA;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .cd-item-box.desistiu-box {
-      border-color: #FECACA;
-      background: #FEF2F2;
-    }
-
-    .cd-item-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .cd-item-header h4 {
-      font-size: 0.84rem;
-    }
-
-    .cd-item-header .val {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--rosa-escuro);
-    }
-
-    /* ================= PASTAS DE CÉLULAS ================= */
-    .folders-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 16px;
-    }
-
-    .celula-folder-card {
-      border: 1px solid var(--borda);
-      border-radius: 16px;
-      padding: 16px;
-      background: var(--branco);
-      position: relative;
-      transition: transform 0.15s, border-color 0.15s;
-    }
-
-    .celula-folder-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--rosa-medio);
-    }
-
-    .btn-baixa-x {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 1px solid #FECACA;
-      background: #FEF2F2;
-      color: var(--vermelho);
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .folder-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 10px;
-      padding-right: 26px;
-    }
-
-    .folder-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      background: var(--rosa-claro);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.3rem;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .folder-icon img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .folder-info h3 {
-      font-size: 0.95rem;
-      color: var(--preto);
-    }
-
-    .folder-info p {
-      font-size: 0.78rem;
-      color: var(--cinza);
-    }
-
-    .folder-details {
-      font-size: 0.8rem;
-      color: var(--cinza);
-      line-height: 1.5;
+      padding: 10px 12px;
       margin-bottom: 12px;
     }
-
-    .folder-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-top: 1px solid var(--borda);
-      padding-top: 10px;
-      font-size: 0.82rem;
-    }
-
-    /* ================= TABELAS & AVATARES ================= */
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-    }
-
-    th, td {
-      padding: 11px 12px;
-      text-align: left;
-      border-bottom: 1px solid var(--borda);
-      vertical-align: middle;
-    }
-
-    th {
-      background: #FAFAFA;
-      color: var(--cinza);
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    .foto-disc {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: var(--rosa-claro);
-      color: var(--rosa-escuro);
-      font-weight: 700;
-      font-size: 0.8rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .foto-disc img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .duplicidade-banner {
-      background: #FFFBEB;
-      border: 1px solid #FDE68A;
-      border-radius: 12px;
-      padding: 12px 16px;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 0.82rem;
-    }
-
-    /* ================= ÁRVORE GERACIONAL ================= */
-    .tree-container {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .tree-root-level {
-      display: flex;
-      justify-content: center;
-    }
-
-    .tree-card-node {
-      border: 1px solid var(--borda);
-      border-radius: 14px;
-      padding: 14px;
-      background: var(--branco);
-      width: 100%;
-    }
-
-    .tree-card-node.root-card {
-      max-width: 640px;
-      border-color: var(--dourado);
-      background: #FFFDF5;
-    }
-
-    .tree-node-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 8px;
-    }
-
-    .tree-node-avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--rosa-claro);
-      color: var(--rosa-escuro);
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .tree-node-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .tree-node-info h4 {
-      font-size: 0.92rem;
-    }
-
-    .tree-node-info span {
-      font-size: 0.78rem;
-      color: var(--cinza);
-    }
-
-    .macro-summary-pills {
-      display: flex;
-      flex-wrap: wrap;
+    .horario-extra-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
       gap: 8px;
       margin-top: 8px;
+      align-items: center;
     }
 
-    .macro-pill {
-      background: var(--branco);
-      border: 1px solid #F3E3B2;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.76rem;
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--borda); text-align: left; vertical-align: middle; }
+    th { background: #F8FAFC; font-weight: 700; color: #475569; font-size: 0.76rem; text-transform: uppercase; }
+
+    .foto-disc {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--rosa-claro); color: var(--rosa-escuro);
+      font-weight: 700; font-size: 0.78rem;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; flex-shrink: 0;
+    }
+    .foto-disc img { width: 100%; height: 100%; object-fit: cover; }
+
+    .duplicidade-banner {
+      background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E;
+      padding: 10px 14px; border-radius: 10px; font-size: 0.82rem; margin-bottom: 12px;
     }
 
-    .tree-branch-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 14px;
+    /* ================= STATS & CARDS ================= */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .stat-card {
+      border: 1px solid var(--borda); border-radius: 14px; padding: 14px;
+      background: #FFF; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
     }
+    .stat-card.gold-highlight { border-color: #F3E3B2; background: #FFFDF5; }
+    .stat-card.alert-highlight { border-color: #FECACA; background: #FEF2F2; }
+    .stat-card .label { font-size: 0.78rem; font-weight: 700; color: var(--cinza); }
+    .stat-card .value { font-size: 1.6rem; font-weight: 800; margin: 4px 0; }
+    .stat-card .sub-desc { font-size: 0.74rem; color: var(--cinza); }
+    .stat-card .icon { font-size: 1.1rem; margin-top: 4px; }
 
-    .sub-celulas-container {
-      display: none;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--borda);
-    }
+    .cd-grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+    .cd-item-box { border: 1px solid var(--borda); border-radius: 12px; padding: 12px; background: #FAFAFA; display: flex; flex-direction: column; gap: 10px; }
+    .cd-item-box.desistiu-box { border-color: #FECACA; background: #FEF2F2; }
+    .cd-item-header { display: flex; justify-content: space-between; align-items: center; }
+    .cd-item-header h4 { font-size: 0.84rem; }
+    .cd-item-header .val { font-size: 1.2rem; font-weight: 800; color: var(--rosa-escuro); }
 
-    .sub-celulas-container.open {
-      display: block;
+    .folders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 14px; }
+    .celula-folder-card {
+      position: relative; border: 1px solid var(--borda); border-radius: 14px;
+      padding: 14px; background: #FFF; display: flex; flex-direction: column; gap: 10px;
     }
+    .btn-baixa-x {
+      position: absolute; top: 10px; right: 10px; width: 26px; height: 26px;
+      border-radius: 8px; border: 1px solid #FECACA; background: #FEF2F2; color: #B91C1C;
+      font-weight: 700; cursor: pointer;
+    }
+    .folder-header { display: flex; align-items: center; gap: 10px; padding-right: 26px; }
+    .folder-icon {
+      width: 44px; height: 44px; border-radius: 12px; background: var(--rosa-claro);
+      display: flex; align-items: center; justify-content: center; font-size: 1.2rem; overflow: hidden; flex-shrink: 0;
+    }
+    .folder-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .folder-info h3 { font-size: 0.92rem; color: var(--preto); }
+    .folder-info p { font-size: 0.78rem; color: var(--cinza); }
+    .folder-details { font-size: 0.78rem; color: #334155; display: flex; flex-direction: column; gap: 3px; }
+    .folder-meta { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--borda); font-size: 0.78rem; }
 
-    .sub-celula-item {
-      background: #FAFAFA;
-      border: 1px solid var(--borda);
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
-      font-size: 0.8rem;
+    /* ================= ÁRVORE ================= */
+    .tree-container { display: flex; flex-direction: column; gap: 16px; }
+    .tree-root-level { display: flex; justify-content: center; }
+    .tree-card-node { border: 1px solid var(--borda); border-radius: 14px; padding: 14px; background: #FFF; width: 100%; }
+    .tree-card-node.root-card { max-width: 640px; border-color: var(--dourado); background: #FFFDF5; }
+    .tree-node-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .tree-node-avatar {
+      width: 44px; height: 44px; border-radius: 50%; background: var(--rosa-claro);
+      color: var(--rosa-escuro); font-weight: 700; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
     }
-
-    .tree-mini-logo {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      object-fit: cover;
-      background: #FFF;
-      border: 1px solid var(--borda);
-      flex-shrink: 0;
-    }
+    .tree-node-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .tree-node-info h4 { font-size: 0.92rem; }
+    .tree-node-info span { font-size: 0.78rem; color: var(--cinza); }
+    .macro-summary-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .macro-pill { background: #FFF; border: 1px solid #F3E3B2; border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; }
+    .tree-branch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .sub-celulas-container { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--borda); }
+    .sub-celulas-container.open { display: block; }
+    .sub-celula-item { background: #FAFAFA; border: 1px solid var(--borda); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 0.8rem; }
+    .tree-mini-logo { width: 24px; height: 24px; border-radius: 6px; object-fit: cover; background: #FFF; border: 1px solid var(--borda); flex-shrink: 0; }
 
     /* ================= RELATÓRIOS & GRÁFICOS ================= */
-    .bloco-relatorio-secao {
-      border: 1px solid var(--borda);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 18px;
-      background: var(--branco);
-    }
-
-    .bloco-relatorio-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .bloco-relatorio-header h4 {
-      font-size: 0.92rem;
-      color: var(--rosa-escuro);
-    }
-
-    .corpo-bloco.oculto {
-      display: none;
-    }
-
-    .btn-olho.oculto {
-      background: #F1F5F9;
-      color: var(--cinza);
-    }
-
-    .rel-mini-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-    }
-
-    .rel-mini-card {
-      border: 1px solid var(--borda);
-      border-radius: 12px;
-      padding: 12px;
-      background: #FAFAFA;
-    }
-
+    .bloco-relatorio-secao { border: 1px solid var(--borda); border-radius: 14px; padding: 16px; margin-bottom: 18px; background: #FFF; }
+    .bloco-relatorio-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .bloco-relatorio-header h4 { font-size: 0.92rem; color: var(--rosa-escuro); }
+    .corpo-bloco.oculto { display: none; }
+    .btn-olho.oculto { background: #F1F5F9; color: var(--cinza); }
+    .rel-mini-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+    .rel-mini-card { border: 1px solid var(--borda); border-radius: 12px; padding: 12px; background: #FAFAFA; }
     .rel-mini-card.dourado { border-color: #F3E3B2; background: #FFFDF5; }
     .rel-mini-card.verde { border-color: #BBF7D0; background: #F0FDF4; }
     .rel-mini-card.vermelho { border-color: #FECACA; background: #FEF2F2; }
+    .rel-mini-card .r-label { font-size: 0.74rem; color: var(--cinza); font-weight: 600; }
+    .rel-mini-card .r-val { font-size: 1.3rem; font-weight: 800; margin-top: 4px; }
 
-    .rel-mini-card .r-label {
-      font-size: 0.74rem;
-      color: var(--cinza);
-      font-weight: 600;
-    }
-
-    .rel-mini-card .r-val {
-      font-size: 1.3rem;
-      font-weight: 800;
-      margin-top: 4px;
-    }
-
-    .charts-relatorio-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
-      margin-top: 10px;
-    }
-
-    .chart-box-card {
-      border: 1px solid var(--borda);
-      border-radius: 12px;
-      padding: 14px;
-      background: #FAFAFA;
-    }
-
-    .chart-box-card h5 {
-      font-size: 0.84rem;
-      margin-bottom: 10px;
-      color: var(--preto);
-    }
-
-    .chart-canvas-wrap {
-      position: relative;
-      height: 230px;
-      width: 100%;
-    }
+    .charts-relatorio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 10px; }
+    .chart-box-card { border: 1px solid var(--borda); border-radius: 12px; padding: 14px; background: #FAFAFA; }
+    .chart-box-card h5 { font-size: 0.84rem; margin-bottom: 10px; color: var(--preto); }
+    .chart-canvas-wrap { position: relative; height: 230px; width: 100%; }
 
     .grupo-bairro-header {
-      background: var(--rosa-claro);
-      border: 1px solid var(--rosa-medio);
-      color: var(--rosa-escuro);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.82rem;
-      display: flex;
-      justify-content: space-between;
-      margin: 14px 0 8px;
+      background: var(--rosa-claro); border: 1px solid var(--rosa-medio); color: var(--rosa-escuro);
+      padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 0.82rem;
+      display: flex; justify-content: space-between; margin: 14px 0 8px;
     }
 
-    .doc-oficial-container {
-      background: #FFF;
-      padding: 8px;
-    }
-
+    .doc-oficial-container { background: #FFF; padding: 8px; }
     .doc-oficial-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      border-bottom: 2px solid var(--rosa-medio);
-      padding-bottom: 12px;
-      margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      border-bottom: 2px solid var(--rosa-medio); padding-bottom: 12px; margin-bottom: 14px;
     }
-
-    .doc-oficial-header-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .doc-oficial-logo {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid var(--dourado);
-    }
-
-    .doc-oficial-title h2 {
-      font-size: 1.1rem;
-      color: var(--rosa-escuro);
-    }
-
-    .doc-oficial-title p {
-      font-size: 0.78rem;
-      color: var(--cinza);
-    }
-
-    .doc-oficial-meta {
-      font-size: 0.76rem;
-      color: var(--cinza);
-      text-align: right;
-    }
-
-    .doc-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .doc-stat-card {
-      border: 1px solid var(--borda);
-      border-radius: 10px;
-      padding: 10px;
-      background: #FAFAFA;
-    }
-
+    .doc-oficial-header-left { display: flex; align-items: center; gap: 12px; }
+    .doc-oficial-logo { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--dourado); }
+    .doc-oficial-title h2 { font-size: 1.1rem; color: var(--rosa-escuro); }
+    .doc-oficial-title p { font-size: 0.78rem; color: var(--cinza); }
+    .doc-oficial-meta { font-size: 0.76rem; color: var(--cinza); text-align: right; }
+    .doc-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .doc-stat-card { border: 1px solid var(--borda); border-radius: 10px; padding: 10px; background: #FAFAFA; }
     .doc-stat-card.gold { border-color: #F3E3B2; background: #FFFDF5; }
     .doc-stat-card.green { border-color: #BBF7D0; background: #F0FDF4; }
     .doc-stat-card.red { border-color: #FECACA; background: #FEF2F2; }
-
     .doc-stat-card .d-lbl { font-size: 0.72rem; color: var(--cinza); }
     .doc-stat-card .d-num { font-size: 1.2rem; font-weight: 800; margin-top: 2px; }
 
-    /* ================= OUTROS COMPONENTES ================= */
+    /* ================= OUTROS & MODAL ================= */
     .bday-card {
-      border: 1px solid var(--borda);
-      border-radius: 14px;
-      padding: 14px;
-      background: var(--branco);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 10px;
+      border: 1px solid var(--borda); border-radius: 14px; padding: 14px; background: #FFF;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px;
     }
+    .file-upload-box { display: flex; align-items: center; gap: 10px; border: 1px dashed var(--borda); border-radius: 10px; padding: 8px; background: #FAFAFA; }
+    .file-preview-thumb { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+    .permissoes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .perm-item { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; background: #FAFAFA; border: 1px solid var(--borda); padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+    .empty-state { text-align: center; padding: 32px 16px; color: var(--cinza); }
 
-    .file-upload-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      border: 1px dashed var(--borda);
-      border-radius: 10px;
-      padding: 8px;
-      background: #FAFAFA;
-    }
-
-    .file-preview-thumb {
-      width: 40px;
-      height: 40px;
-      border-radius: 8px;
-      object-fit: cover;
-    }
-
-    .permissoes-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .perm-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
-      background: #FAFAFA;
-      border: 1px solid var(--borda);
-      padding: 8px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 32px 16px;
-      color: var(--cinza);
-    }
-
-    /* ================= MODAL ================= */
     .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      z-index: 200;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      z-index: 200; align-items: center; justify-content: center; padding: 16px;
     }
-
-    .modal-backdrop.active {
-      display: flex;
-    }
-
+    .modal-backdrop.active { display: flex; }
     .modal {
-      background: var(--branco);
-      border-radius: 18px;
-      width: 100%;
-      max-width: 780px;
-      max-height: 90vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      background: #FFF; border-radius: 18px; width: 100%; max-width: 780px; max-height: 90vh;
+      display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
     }
-
-    .modal-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--borda);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .modal-header h3 {
-      font-size: 1rem;
-      color: var(--rosa-escuro);
-    }
-
-    .modal-close {
-      background: #F1F5F9;
-      border: none;
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .modal-body {
-      padding: 20px;
-      overflow-y: auto;
-      flex: 1;
-    }
-
-    .modal-footer {
-      padding: 14px 20px;
-      border-top: 1px solid var(--borda);
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      flex-wrap: wrap;
-      background: #FAFAFA;
-    }
+    .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--borda); display: flex; align-items: center; justify-content: space-between; }
+    .modal-header h3 { font-size: 1rem; color: var(--rosa-escuro); }
+    .modal-close { background: #F1F5F9; border: none; width: 30px; height: 30px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+    .modal-footer { padding: 14px 20px; border-top: 1px solid var(--borda); display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; background: #FAFAFA; }
 
     @media (max-width: 900px) {
-      .sidebar {
-        transform: translateX(-100%);
-      }
-      .sidebar.open {
-        transform: translateX(0);
-      }
-      .main-area {
-        margin-left: 0;
-      }
-      .menu-toggle {
-        display: inline-flex;
-      }
-      .horario-extra-row {
-        grid-template-columns: 1fr;
-      }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+      .horario-extra-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -1259,6 +486,7 @@
                     <option value="G12">G12</option>
                     <option value="144">144</option>
                     <option value="1728">1728</option>
+                    <option value="20736">20736</option>
                     <option value="Discípula">Apenas Discípulas</option>
                   </select>
                   <button type="button" class="btn btn-rosa" id="btn-nova-discipula" onclick="abrirModalDiscipula()">+ Nova Discípula</button>
@@ -1375,6 +603,7 @@
                     <option value="G12">Liderança G12</option>
                     <option value="144">Liderança 144</option>
                     <option value="1728">Liderança 1728</option>
+                    <option value="20736">Liderança 20736</option>
                   </select>
                 </div>
                 <div class="form-field">
@@ -1733,6 +962,107 @@
           const inpB = document.getElementById(`${prefixo}-bairro-outros`);
           if (inpB) inpB.value = unico;
         }
+      }
+    }
+
+    // ================= HIERARQUIA G12 -> 144 -> 1728 -> 20736 =================
+    function obterLideresG12Disponiveis(nomeAtual = '') {
+      const nomes = new Set();
+
+      db.lideres.forEach(l => {
+        if (l.ativa === false || isRegistroMacroOrganizacao(l)) return;
+        const ger = String(l.geracao || '').toUpperCase();
+        if (ger.includes('G12') && l.nome && String(l.nome).trim()) {
+          nomes.add(String(l.nome).trim());
+        }
+      });
+
+      db.discipulas.forEach(d => {
+        const hier = String(d.nivel_lideranca || '').toUpperCase();
+        if (hier.includes('G12') && d.nome && String(d.nome).trim()) {
+          nomes.add(String(d.nome).trim());
+        }
+      });
+
+      if (nomeAtual && String(nomeAtual).trim()) {
+        nomes.add(String(nomeAtual).trim());
+      }
+
+      return Array.from(nomes).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    }
+
+    function calcularProximaGeracaoHierarquica(geracaoOuHierarquia) {
+      const norm = String(geracaoOuHierarquia || '').trim().toUpperCase();
+      if (norm.includes('G12')) return '144';
+      if (norm === '144') return '1728';
+      if (norm === '1728') return '20736';
+      return '144';
+    }
+
+    function aplicarLogicaHierarquiaCelula() {
+      const nomeLider = obterNomeLiderSelecionado();
+      const parentId = document.getElementById('c-parent')?.value || '';
+      const selGeracao = document.getElementById('c-geracao');
+      if (!selGeracao) return;
+
+      // Se a líder selecionada for do G12 ou a célula pai for G12/Rosane, a geração da célula/discípulas do G12 é 144
+      const ehLiderG12 = obterLideresG12Disponiveis().some(n => normalizarNome(n) === normalizarNome(nomeLider));
+      const celPai = db.lideres.find(c => mesmoId(c.id, parentId));
+      const paiEhG12OuMacro = Boolean(
+        celPai &&
+        (isRegistroMacroOrganizacao(celPai) || String(celPai.geracao || '').toUpperCase().includes('G12'))
+      );
+
+      if (ehLiderG12 || paiEhG12OuMacro) {
+        if (!selGeracao.dataset.editadoManualmente) {
+          selGeracao.value = '144';
+        }
+      }
+    }
+
+    function toggleNomeLiderManual() {
+      const sel = document.getElementById('c-nome-lider-select');
+      const inpManual = document.getElementById('c-nome-lider-manual');
+      if (!sel || !inpManual) return;
+
+      if (sel.value === '__MANUAL__') {
+        inpManual.style.display = 'block';
+        inpManual.required = true;
+        inpManual.focus();
+      } else {
+        inpManual.style.display = 'none';
+        inpManual.required = false;
+        inpManual.value = sel.value;
+      }
+      aplicarLogicaHierarquiaCelula();
+    }
+
+    function obterNomeLiderSelecionado() {
+      const sel = document.getElementById('c-nome-lider-select');
+      const inpManual = document.getElementById('c-nome-lider-manual');
+      if (!sel) return inpManual?.value.trim() || '';
+      if (sel.value === '__MANUAL__') {
+        return inpManual?.value.trim() || '';
+      }
+      return sel.value.trim();
+    }
+
+    function sugerirHierarquiaDiscipulaPorCelula() {
+      const celId = document.getElementById('f-celula')?.value || '';
+      const selHier = document.getElementById('f-hierarquia');
+      if (!celId || !selHier || selHier.dataset.editadoManualmente) return;
+
+      const cel = db.lideres.find(c => mesmoId(c.id, celId));
+      if (!cel) return;
+
+      const gerCel = String(cel.geracao || '').toUpperCase();
+      // Discípulas de quem é do G12 ou de célula G12 pertencem à geração 144
+      if (gerCel.includes('G12') || obterLideresG12Disponiveis().some(n => normalizarNome(n) === normalizarNome(cel.nome))) {
+        selHier.value = '144';
+      } else if (gerCel === '144') {
+        selHier.value = '1728';
+      } else if (gerCel === '1728') {
+        selHier.value = '20736';
       }
     }
 
@@ -2633,7 +1963,7 @@
             const celulasDiscHtml = celulasDaDisc.map(cDisc => renderCelulaRamificada(cDisc, idsJaRenderizados)).join('');
             return `
               <div style="margin-top:4px;">
-                <div>• <strong>${d.nome}</strong> <span class="badge badge-rosa" style="font-size:0.65rem;">${d.nivel_lideranca || 'Discípula'}</span></div>
+                <div>• <strong>${d.nome}</strong> <span class="badge badge-rosa" style="font-size:0.65rem;">${d.nivel_lideranca || '144'}</span></div>
                 ${celulasDiscHtml}
               </div>
             `;
@@ -2649,7 +1979,7 @@
                   <strong>${cel.celular_que_lidera || 'Célula'}</strong> • Líder: <strong>${cel.nome || '—'}</strong>
                 </div>
               </div>
-              <span class="badge badge-dourado">${cel.geracao || 'Célula'}</span>
+              <span class="badge badge-dourado">${cel.geracao || '144'}</span>
             </div>
             ${filhosHtml ? `<div style="margin-top:6px;padding-left:10px;border-left:2px solid var(--rosa-medio);">${filhosHtml}</div>` : ''}
           </div>
@@ -2674,7 +2004,7 @@
             const celulasHtml = celulasDisc.map(cDisc => renderCelulaRamificada(cDisc, idsVisitados)).join('');
             return `
               <div class="sub-celula-item">
-                <div><strong>${d.nome}</strong> <span class="badge badge-rosa">${d.nivel_lideranca || 'Discípula'}</span></div>
+                <div><strong>${d.nome}</strong> <span class="badge badge-rosa">${d.nivel_lideranca || '144'}</span></div>
                 ${celulasHtml}
               </div>
             `;
@@ -2729,7 +2059,7 @@
     }
 
     // =========================================================================
-    // 7. CÉLULAS & LIDERANÇA (DROPDOWN MUNICÍPIO/BAIRRO + MÚLTIPLOS DIAS/HORÁRIOS + TEXTO LIVRE)
+    // 7. CÉLULAS & LIDERANÇA
     // =========================================================================
     function renderPastasCelulas() {
       const container = document.getElementById('grid-pastas-celulas');
@@ -2781,9 +2111,14 @@
         tempFotoCelulaBase64 = existente.foto_celula_url;
       }
 
+      const nomeAtualLider = existente?.nome || '';
+      const lideresG12 = obterLideresG12Disponiveis(nomeAtualLider);
+      const estaNaListaG12 = nomeAtualLider && lideresG12.includes(nomeAtualLider);
+
       const paisDisponiveis = db.lideres.filter(l => l.ativa !== false && (!existente || !mesmoId(l.id, existente.id)));
       const parentAtual = existente ? normalizarId(existente.parent_id) : normalizarId(getCelulaMacroRoot()?.id || '');
       const parsedDH = parseMultiplosDiasHorarios(existente?.dia_horario || '');
+      const geracaoPadrao = existente?.geracao || calcularProximaGeracaoHierarquica('G12');
 
       const bodyHtml = `
         <form id="form-lider" onsubmit="salvarLider(event, ${existente ? `'${existente.id}'` : 'null'})">
@@ -2793,25 +2128,30 @@
               <input type="text" id="c-nome-celula" value="${existente?.celular_que_lidera || ''}" required />
             </div>
             <div class="form-field">
-              <label for="c-nome-lider">Nome da Líder *</label>
-              <input type="text" id="c-nome-lider" value="${existente?.nome || ''}" required />
+              <label for="c-nome-lider-select">Nome da Líder (G12) *</label>
+              <select id="c-nome-lider-select" onchange="toggleNomeLiderManual()" required>
+                <option value="">Selecione uma líder do G12...</option>
+                ${lideresG12.map(n => `<option value="${n}" ${estaNaListaG12 && nomeAtualLider === n ? 'selected' : ''}>${n}</option>`).join('')}
+                <option value="__MANUAL__" ${nomeAtualLider && !estaNaListaG12 ? 'selected' : ''}>+ Digitar outro nome manualmente</option>
+              </select>
+              <input type="text" id="c-nome-lider-manual" value="${!estaNaListaG12 ? nomeAtualLider : ''}" placeholder="Digite o nome da líder" style="margin-top:6px;display:${nomeAtualLider && !estaNaListaG12 ? 'block' : 'none'};" />
             </div>
           </div>
 
           <div class="form-row" style="margin-bottom:12px;">
             <div class="form-field">
-              <label for="c-geracao">Geração / Nível</label>
-              <select id="c-geracao">
-                <option value="G12" ${(existente?.geracao || '') === 'G12' ? 'selected' : ''}>G12</option>
-                <option value="144" ${(existente?.geracao || '') === '144' ? 'selected' : ''}>144</option>
-                <option value="1728" ${(existente?.geracao || '') === '1728' ? 'selected' : ''}>1728</option>
-                <option value="20736" ${(existente?.geracao || '') === '20736' ? 'selected' : ''}>20736</option>
-                <option value="Célula" ${(existente?.geracao || '') === 'Célula' ? 'selected' : ''}>Célula</option>
+              <label for="c-geracao">Geração / Nível (Hierarquia)</label>
+              <select id="c-geracao" onchange="this.dataset.editadoManualmente='1'">
+                <option value="G12" ${geracaoPadrao === 'G12' ? 'selected' : ''}>G12</option>
+                <option value="144" ${geracaoPadrao === '144' ? 'selected' : ''}>144 (Discípulas do G12)</option>
+                <option value="1728" ${geracaoPadrao === '1728' ? 'selected' : ''}>1728</option>
+                <option value="20736" ${geracaoPadrao === '20736' ? 'selected' : ''}>20736</option>
+                <option value="Célula" ${geracaoPadrao === 'Célula' ? 'selected' : ''}>Célula</option>
               </select>
             </div>
             <div class="form-field">
               <label for="c-parent">Cobertura / Célula Pai</label>
-              <select id="c-parent">
+              <select id="c-parent" onchange="aplicarLogicaHierarquiaCelula()">
                 <option value="">Sem vínculo superior</option>
                 ${paisDisponiveis.map(p => `<option value="${p.id}" ${mesmoId(p.id, parentAtual) ? 'selected' : ''}>${p.celular_que_lidera || p.nome} (${p.nome})</option>`).join('')}
               </select>
@@ -2897,6 +2237,7 @@
          <button type="submit" form="form-lider" class="btn btn-rosa">Salvar Célula</button>`
       );
 
+      toggleNomeLiderManual();
       parsedDH.extras.forEach(ex => criarLinhaHorarioExtra(ex.dia, ex.hora));
       atualizarBairrosPorMunicipio('c', false);
       if (existente?.local) preencherMunicipioBairroDoEndereco(existente.local, 'c');
@@ -2904,6 +2245,12 @@
 
     async function salvarLider(e, celulaId = null) {
       e.preventDefault();
+      const nomeLider = obterNomeLiderSelecionado();
+      if (!nomeLider) {
+        alert('Selecione ou informe o nome da líder!');
+        return;
+      }
+
       setSyncStatus('⏳ Salvando célula...', 'loading');
 
       const existente = celulaId ? db.lideres.find(c => mesmoId(c.id, celulaId)) : null;
@@ -2914,7 +2261,7 @@
 
       const payload = {
         celular_que_lidera: document.getElementById('c-nome-celula').value.trim(),
-        nome: document.getElementById('c-nome-lider').value.trim(),
+        nome: nomeLider,
         geracao: document.getElementById('c-geracao').value,
         parent_id: parentVal ? resolverValorIdSupabase(parentVal, existente) : null,
         dia_horario: diaHorarioFinal,
@@ -2952,7 +2299,7 @@
       const membros = db.discipulas.filter(d => mesmoId(d.lider_id, celulaId));
       const html = membros.length
         ? `<div class="table-wrap"><table><thead><tr><th>Foto</th><th>Nome</th><th>Telefone</th><th>Hierarquia</th></tr></thead><tbody>
-            ${membros.map(m => `<tr><td>${renderAvatarDisc(m.foto_url, m.nome)}</td><td><strong>${m.nome}</strong></td><td>${m.telefone || '—'}</td><td><span class="badge badge-rosa">${m.nivel_lideranca || 'Discípula'}</span></td></tr>`).join('')}
+            ${membros.map(m => `<tr><td>${renderAvatarDisc(m.foto_url, m.nome)}</td><td><strong>${m.nome}</strong></td><td>${m.telefone || '—'}</td><td><span class="badge badge-rosa">${m.nivel_lideranca || '144'}</span></td></tr>`).join('')}
           </tbody></table></div>`
         : '<div class="empty-state"><p>Nenhuma discípula vinculada a esta célula.</p></div>';
 
@@ -3045,7 +2392,7 @@
               <div style="font-size:0.76rem;color:var(--cinza);">${d.telefone || 'Sem telefone'}</div>
             </td>
             <td>${cel ? cel.celular_que_lidera : '—'}</td>
-            <td><span class="badge badge-rosa">${d.nivel_lideranca || 'Discípula'}</span></td>
+            <td><span class="badge badge-rosa">${d.nivel_lideranca || '144'}</span></td>
             <td>
               <span class="badge ${d.assidua === 'Sim' ? 'badge-success' : 'badge-warning'}">${d.assidua === 'Sim' ? 'Assídua' : 'Não assídua'}</span>
               <div style="font-size:0.72rem;color:var(--cinza);margin-top:2px;">Culto: ${d.culto_regular || 'Não'}</div>
@@ -3076,6 +2423,19 @@
 
       const celulasOpcoes = getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c));
       const celulaSelecionada = existente ? existente.lider_id : (celulasOpcoes[0]?.id || '');
+      const celAtual = celulasOpcoes.find(c => mesmoId(c.id, celulaSelecionada));
+
+      let hierarquiaPadrao = existente?.nivel_lideranca || '144';
+      if (!existente && celAtual) {
+        const gerCel = String(celAtual.geracao || '').toUpperCase();
+        if (gerCel.includes('G12') || obterLideresG12Disponiveis().some(n => normalizarNome(n) === normalizarNome(celAtual.nome))) {
+          hierarquiaPadrao = '144';
+        } else if (gerCel === '144') {
+          hierarquiaPadrao = '1728';
+        } else if (gerCel === '1728') {
+          hierarquiaPadrao = '20736';
+        }
+      }
 
       const lingAtual = existente?.linguagem_amor || '';
       const lingEhPadrao = !lingAtual || LINGUAGENS_AMOR.includes(lingAtual);
@@ -3098,17 +2458,18 @@
           <div class="form-row" style="margin-bottom:12px;">
             <div class="form-field">
               <label for="f-celula">Célula *</label>
-              <select id="f-celula" required>
-                ${celulasOpcoes.map(c => `<option value="${c.id}" ${mesmoId(c.id, celulaSelecionada) ? 'selected' : ''}>${c.celular_que_lidera} (${c.nome})</option>`).join('')}
+              <select id="f-celula" onchange="sugerirHierarquiaDiscipulaPorCelula()" required>
+                ${celulasOpcoes.map(c => `<option value="${c.id}" ${mesmoId(c.id, celulaSelecionada) ? 'selected' : ''}>${c.celular_que_lidera} (${c.nome} • ${c.geracao || 'G12'})</option>`).join('')}
               </select>
             </div>
             <div class="form-field">
-              <label for="f-hierarquia">Hierarquia / Cargo</label>
-              <select id="f-hierarquia">
-                <option value="Discípula" ${(existente?.nivel_lideranca || 'Discípula') === 'Discípula' ? 'selected' : ''}>Discípula</option>
-                <option value="G12" ${existente?.nivel_lideranca === 'G12' ? 'selected' : ''}>G12</option>
-                <option value="144" ${existente?.nivel_lideranca === '144' ? 'selected' : ''}>144</option>
-                <option value="1728" ${existente?.nivel_lideranca === '1728' ? 'selected' : ''}>1728</option>
+              <label for="f-hierarquia">Hierarquia / Geração</label>
+              <select id="f-hierarquia" onchange="this.dataset.editadoManualmente='1'">
+                <option value="G12" ${hierarquiaPadrao === 'G12' ? 'selected' : ''}>G12</option>
+                <option value="144" ${hierarquiaPadrao === '144' ? 'selected' : ''}>144 (Discípula do G12)</option>
+                <option value="1728" ${hierarquiaPadrao === '1728' ? 'selected' : ''}>1728</option>
+                <option value="20736" ${hierarquiaPadrao === '20736' ? 'selected' : ''}>20736</option>
+                <option value="Discípula" ${hierarquiaPadrao === 'Discípula' ? 'selected' : ''}>Discípula</option>
               </select>
             </div>
           </div>
@@ -3614,7 +2975,7 @@
         }
         container.innerHTML = Array.from(grupos.entries()).map(([loc, arr]) => `
           <div class="grupo-bairro-header"><span>📍 ${loc}</span><span>${arr.length} discípula(s)</span></div>
-          ${pend === 'qtd-discipulas-bairro' ? '' : `<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Hierarquia</th><th>CD</th></tr></thead><tbody>${arr.map(x => `<tr><td><strong>${x.nome}</strong></td><td>${x.telefone || '—'}</td><td>${x.nivel_lideranca || 'Discípula'}</td><td>${x.cd || 'Ainda não fez'}</td></tr>`).join('')}</tbody></table></div>`}
+          ${pend === 'qtd-discipulas-bairro' ? '' : `<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Hierarquia</th><th>CD</th></tr></thead><tbody>${arr.map(x => `<tr><td><strong>${x.nome}</strong></td><td>${x.telefone || '—'}</td><td>${x.nivel_lideranca || '144'}</td><td>${x.cd || 'Ainda não fez'}</td></tr>`).join('')}</tbody></table></div>`}
         `).join('');
         return;
       }
@@ -3632,7 +2993,7 @@
         <div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Célula</th><th>Hierarquia</th><th>Batizada</th><th>CD</th></tr></thead><tbody>
           ${listaFinal.map(d => {
             const c = db.lideres.find(l => mesmoId(l.id, d.lider_id));
-            return `<tr><td><strong>${d.nome}</strong></td><td>${d.telefone || '—'}</td><td>${c ? c.celular_que_lidera : '—'}</td><td>${d.nivel_lideranca || 'Discípula'}</td><td>${isBatizadaRegistro(d) ? 'Sim' : 'Não'}</td><td>${d.cd || 'Ainda não fez'}</td></tr>`;
+            return `<tr><td><strong>${d.nome}</strong></td><td>${d.telefone || '—'}</td><td>${c ? c.celular_que_lidera : '—'}</td><td>${d.nivel_lideranca || '144'}</td><td>${isBatizadaRegistro(d) ? 'Sim' : 'Não'}</td><td>${d.cd || 'Ainda não fez'}</td></tr>`;
           }).join('')}
         </tbody></table></div>
       `;
