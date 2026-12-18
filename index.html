@@ -1005,7 +1005,6 @@
       const selGeracao = document.getElementById('c-geracao');
       if (!selGeracao) return;
 
-      // Se a líder selecionada for do G12 ou a célula pai for G12/Rosane, a geração da célula/discípulas do G12 é 144
       const ehLiderG12 = obterLideresG12Disponiveis().some(n => normalizarNome(n) === normalizarNome(nomeLider));
       const celPai = db.lideres.find(c => mesmoId(c.id, parentId));
       const paiEhG12OuMacro = Boolean(
@@ -1056,7 +1055,6 @@
       if (!cel) return;
 
       const gerCel = String(cel.geracao || '').toUpperCase();
-      // Discípulas de quem é do G12 ou de célula G12 pertencem à geração 144
       if (gerCel.includes('G12') || obterLideresG12Disponiveis().some(n => normalizarNome(n) === normalizarNome(cel.nome))) {
         selHier.value = '144';
       } else if (gerCel === '144') {
@@ -2243,6 +2241,59 @@
       if (existente?.local) preencherMunicipioBairroDoEndereco(existente.local, 'c');
     }
 
+    function extrairColunaAusenteSchemaCache(error) {
+      const msg = String(error?.message || '');
+      const match = msg.match(/Could not find the '([^']+)' column/i);
+      return match ? match[1] : null;
+    }
+
+    async function executarEscritaLideresComFallback(modo, payloadBase, celulaId = null) {
+      const payloadAtual = { ...payloadBase };
+      const colunasRemovidas = [];
+      let tentativas = 0;
+      let ultimoResultado = null;
+
+      while (tentativas < 8) {
+        tentativas++;
+        ultimoResultado = modo === 'update'
+          ? await supabaseClient.from('lideres').update(payloadAtual).eq('id', celulaId).select()
+          : await supabaseClient.from('lideres').insert(payloadAtual).select();
+
+        if (!ultimoResultado.error) {
+          return {
+            data: ultimoResultado.data,
+            error: null,
+            payloadUsado: payloadAtual,
+            colunasRemovidas
+          };
+        }
+
+        const colunaAusente = extrairColunaAusenteSchemaCache(ultimoResultado.error);
+        if (!colunaAusente || !(colunaAusente in payloadAtual)) {
+          break;
+        }
+
+        colunasRemovidas.push(colunaAusente);
+        delete payloadAtual[colunaAusente];
+
+        if (colunaAusente === 'dia_horario' && payloadBase.dia_horario) {
+          const baseLocal = String(payloadAtual.local || '').trim();
+          if (!baseLocal.includes(payloadBase.dia_horario)) {
+            payloadAtual.local = baseLocal
+              ? `${baseLocal} (${payloadBase.dia_horario})`
+              : payloadBase.dia_horario;
+          }
+        }
+      }
+
+      return {
+        data: ultimoResultado?.data || null,
+        error: ultimoResultado?.error || new Error('Falha ao salvar célula'),
+        payloadUsado: payloadAtual,
+        colunasRemovidas
+      };
+    }
+
     async function salvarLider(e, celulaId = null) {
       e.preventDefault();
       const nomeLider = obterNomeLiderSelecionado();
@@ -2258,6 +2309,7 @@
       const diaHorarioFinal = montarDiaHorarioCelula();
       const localLivre = document.getElementById('c-local').value.trim();
       const localSelecionado = montarEnderecoCompleto('c');
+      const localBase = localLivre || localSelecionado || '';
 
       const payload = {
         celular_que_lidera: document.getElementById('c-nome-celula').value.trim(),
@@ -2265,28 +2317,46 @@
         geracao: document.getElementById('c-geracao').value,
         parent_id: parentVal ? resolverValorIdSupabase(parentVal, existente) : null,
         dia_horario: diaHorarioFinal,
-        local: localLivre || localSelecionado || '',
+        local: localBase,
         foto_celula_url: tempFotoCelulaBase64 || (existente?.foto_celula_url || ''),
         ativa: true
       };
 
       if (existente) {
-        const { error } = await supabaseClient.from('lideres').update(payload).eq('id', existente.id);
-        if (error) {
+        const res = await executarEscritaLideresComFallback('update', payload, existente.id);
+        if (res.error) {
           setSyncStatus('🔴 Erro ao salvar', 'error');
-          alert('Erro ao atualizar célula: ' + error.message);
+          alert('Erro ao atualizar célula: ' + res.error.message);
           return;
         }
-        Object.assign(existente, payload);
+
+        const registroFinal = (res.data && res.data[0]) || { ...existente, ...payload, ...res.payloadUsado };
+        Object.assign(existente, registroFinal);
+
+        if (res.colunasRemovidas.length) {
+          alert(
+            `Célula atualizada com fallback. Colunas ausentes no cache do Supabase: ${res.colunasRemovidas.join(', ')}. ` +
+            `Execute o SQL de ALTER TABLE e NOTIFY pgrst, 'reload schema'.`
+          );
+        }
       } else {
         payload.id = gerarNovoId();
-        const { data, error } = await supabaseClient.from('lideres').insert(payload).select();
-        if (error) {
+        const res = await executarEscritaLideresComFallback('insert', payload);
+        if (res.error) {
           setSyncStatus('🔴 Erro ao salvar', 'error');
-          alert('Erro ao criar célula: ' + error.message);
+          alert('Erro ao criar célula: ' + res.error.message);
           return;
         }
-        db.lideres.push((data && data[0]) || payload);
+
+        const registroFinal = (res.data && res.data[0]) || { ...payload, ...res.payloadUsado };
+        db.lideres.push(registroFinal);
+
+        if (res.colunasRemovidas.length) {
+          alert(
+            `Célula criada com fallback. Colunas ausentes no cache do Supabase: ${res.colunasRemovidas.join(', ')}. ` +
+            `Execute o SQL de ALTER TABLE e NOTIFY pgrst, 'reload schema'.`
+          );
+        }
       }
 
       setSyncStatus('🟢 Supabase Conectado', 'online');
