@@ -405,8 +405,8 @@
 
           <nav class="nav-list">
             <div class="nav-item active" data-page="dashboard" onclick="navegar('dashboard')">📊 Dashboard G12</div>
-            <div class="nav-item" data-page="lideres" onclick="navegar('lideres')">🏠 Células &amp; Liderança</div>
             <div class="nav-item" data-page="discipulas" onclick="navegar('discipulas')">🌸 Discípulas &amp; Jornada</div>
+            <div class="nav-item" data-page="lideres" onclick="navegar('lideres')">🏠 Células &amp; Liderança</div>
             <div class="nav-item" data-page="desistencias" onclick="navegar('desistencias')">🔄 Movimentações &amp; Baixas</div>
             <div class="nav-item" data-page="aniversariantes" onclick="navegar('aniversariantes')">🎂 Aniversariantes</div>
             <div class="nav-item" data-page="relatorios" onclick="navegar('relatorios')">📑 Relatório da Liderança</div>
@@ -464,21 +464,7 @@
             </div>
           </section>
 
-          <!-- 2. CÉLULAS & LIDERANÇA -->
-          <section id="page-lideres" class="page">
-            <div class="section-card">
-              <div class="section-header">
-                <div>
-                  <h3>🏠 Células Ativas</h3>
-                  <p style="font-size:0.8rem;color:var(--cinza);">Organizadas por hierarquia (Liderança G12 ➔ 144 ➔ 1728) e em ordem alfabética.</p>
-                </div>
-                <button type="button" class="btn btn-rosa" id="btn-nova-celula" onclick="abrirModalLider()">+ Criar Nova Célula (Abertura)</button>
-              </div>
-              <div id="grid-pastas-celulas"></div>
-            </div>
-          </section>
-
-          <!-- 3. DISCÍPULAS -->
+          <!-- 2. DISCÍPULAS -->
           <section id="page-discipulas" class="page">
             <div class="section-card">
               <div class="section-header">
@@ -520,6 +506,20 @@
                   <tbody id="tabela-discipulas"></tbody>
                 </table>
               </div>
+            </div>
+          </section>
+
+          <!-- 3. CÉLULAS & LIDERANÇA -->
+          <section id="page-lideres" class="page">
+            <div class="section-card">
+              <div class="section-header">
+                <div>
+                  <h3>🏠 Células Ativas</h3>
+                  <p style="font-size:0.8rem;color:var(--cinza);">Organizadas por hierarquia (Liderança G12 ➔ 144 ➔ 1728) e em ordem alfabética.</p>
+                </div>
+                <button type="button" class="btn btn-rosa" id="btn-nova-celula" onclick="abrirModalLider()">+ Criar Nova Célula (Abertura)</button>
+              </div>
+              <div id="grid-pastas-celulas"></div>
             </div>
           </section>
 
@@ -1055,7 +1055,6 @@
         if (!mapa.has(chave)) mapa.set(chave, limpo);
       };
 
-      // 1. Banco: tabela lideres
       db.lideres.forEach(l => {
         if (l.ativa === false || isRegistroMacroOrganizacao(l)) return;
         if (unificarHierarquia(l.geracao) === 'Liderança G12') {
@@ -1063,14 +1062,12 @@
         }
       });
 
-      // 2. Banco: tabela discipulas
       db.discipulas.forEach(d => {
         if (unificarHierarquia(d.nivel_lideranca) === 'Liderança G12') {
           adicionar(d.nome);
         }
       });
 
-      // 3. Banco: tabela usuarios (acessos com perfil G12)
       db.usuarios.forEach(u => {
         if (
           unificarHierarquia(u.perfil_nome) === 'Liderança G12' ||
@@ -1781,8 +1778,8 @@
 
       const titles = {
         dashboard: 'Dashboard G12',
-        lideres: 'Células & Liderança',
         discipulas: 'Discípulas & Jornada Espiritual',
+        lideres: 'Células & Liderança',
         desistencias: 'Histórico de Transferências & Baixas',
         aniversariantes: 'Aniversariantes',
         relatorios: 'Relatório da Liderança',
