@@ -169,7 +169,7 @@
     .badge-danger { background: #FEE2E2; color: #991B1B; }
     .badge-cinza { background: #F1F5F9; color: #475569; }
 
-    /* ================= FORMULÁRIOS & TABELAS ================= */
+    /* ================= FORMULÁRIOS, PERFIL SOCIAL & TABELAS ================= */
     .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     .form-field { display: flex; flex-direction: column; gap: 5px; }
     .form-field label { font-size: 0.78rem; font-weight: 700; color: #334155; }
@@ -184,6 +184,66 @@
       font-weight: 600;
     }
     .form-field textarea { min-height: 76px; resize: vertical; }
+
+    .form-bloco {
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #FFFFFF;
+    }
+    .form-bloco-titulo {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--rosa-escuro);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--rosa-claro);
+    }
+
+    .perfil-social-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 18px 14px;
+      margin-bottom: 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #FDF2F8 0%, #FFFDF5 100%);
+      border: 1px solid #FBCFE8;
+    }
+    .perfil-avatar-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 3px solid var(--dourado);
+      background: #FFFFFF;
+      color: var(--rosa-escuro);
+      font-size: 1.7rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(157, 23, 77, 0.14);
+    }
+    .perfil-avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .perfil-social-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
@@ -405,8 +465,8 @@
 
           <nav class="nav-list">
             <div class="nav-item active" data-page="dashboard" onclick="navegar('dashboard')">📊 Dashboard G12</div>
-            <div class="nav-item" data-page="discipulas" onclick="navegar('discipulas')">🌸 Discípulas &amp; Jornada</div>
-            <div class="nav-item" data-page="lideres" onclick="navegar('lideres')">🏠 Células &amp; Liderança</div>
+            <div class="nav-item" data-page="discipulas" onclick="navegar('discipulas')">🌸 Cadastro de Discípula</div>
+            <div class="nav-item" data-page="lideres" onclick="navegar('lideres')">🏠 Cadastro de Células</div>
             <div class="nav-item" data-page="desistencias" onclick="navegar('desistencias')">🔄 Movimentações &amp; Baixas</div>
             <div class="nav-item" data-page="aniversariantes" onclick="navegar('aniversariantes')">🎂 Aniversariantes</div>
             <div class="nav-item" data-page="relatorios" onclick="navegar('relatorios')">📑 Relatório da Liderança</div>
@@ -464,13 +524,13 @@
             </div>
           </section>
 
-          <!-- 2. DISCÍPULAS -->
+          <!-- 2. CADASTRO DE DISCÍPULA -->
           <section id="page-discipulas" class="page">
             <div class="section-card">
               <div class="section-header">
                 <div>
-                  <h3>🌸 Discípulas &amp; Jornada Espiritual</h3>
-                  <p style="font-size:0.8rem;color:var(--cinza);">Cadastro completo, batismo, culto regular, UV, reencontro e CD.</p>
+                  <h3>🌸 Cadastro de Discípula</h3>
+                  <p style="font-size:0.8rem;color:var(--cinza);">Cadastro completo, estado civil, batismo, culto regular, UV, reencontro e CD.</p>
                 </div>
                 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
                   <input type="text" id="busca-discipula" placeholder="Buscar discípula por nome..." oninput="renderDiscipulas()" style="padding:8px 12px;border:1px solid var(--borda);border-radius:10px;font-size:0.84rem;" />
@@ -509,12 +569,12 @@
             </div>
           </section>
 
-          <!-- 3. CÉLULAS & LIDERANÇA -->
+          <!-- 3. CADASTRO DE CÉLULAS -->
           <section id="page-lideres" class="page">
             <div class="section-card">
               <div class="section-header">
                 <div>
-                  <h3>🏠 Células Ativas</h3>
+                  <h3>🏠 Cadastro de Células</h3>
                   <p style="font-size:0.8rem;color:var(--cinza);">Organizadas por hierarquia (Liderança G12 ➔ 144 ➔ 1728) e em ordem alfabética.</p>
                 </div>
                 <button type="button" class="btn btn-rosa" id="btn-nova-celula" onclick="abrirModalLider()">+ Criar Nova Célula (Abertura)</button>
@@ -810,6 +870,15 @@
       "Sexta-feira",
       "Sábado",
       "Domingo"
+    ];
+
+    const ESTADOS_CIVIS = [
+      "Solteira",
+      "Casada",
+      "União Estável",
+      "Divorciada",
+      "Viúva",
+      "Noiva"
     ];
 
     const LINGUAGENS_AMOR = [
@@ -1616,19 +1685,33 @@
       }
     }
 
+    function atualizarAvatarSocialDiscipula() {
+      const wrap = document.getElementById('perfil-social-avatar-wrap');
+      const nome = document.getElementById('f-nome')?.value || 'Discípula';
+      if (!wrap) return;
+      if (tempFotoDiscipulaBase64) {
+        wrap.innerHTML = `<img src="${tempFotoDiscipulaBase64}" alt="${nome}" />`;
+      } else {
+        wrap.textContent = iniciais(nome);
+      }
+    }
+
     function processarArquivoFotoDiscipula(input) {
       if (input.files && input.files[0]) {
         const reader = new FileReader();
         reader.onload = function(e) {
           tempFotoDiscipulaBase64 = e.target.result;
-          const prev = document.getElementById('preview-foto-discipula');
-          if (prev) {
-            prev.src = tempFotoDiscipulaBase64;
-            prev.style.display = 'block';
-          }
+          atualizarAvatarSocialDiscipula();
         };
         reader.readAsDataURL(input.files[0]);
       }
+    }
+
+    function removerFotoDiscipula() {
+      tempFotoDiscipulaBase64 = "";
+      const inputFile = document.getElementById('f-foto-input');
+      if (inputFile) inputFile.value = '';
+      atualizarAvatarSocialDiscipula();
     }
 
     // =========================================================================
@@ -1778,8 +1861,8 @@
 
       const titles = {
         dashboard: 'Dashboard G12',
-        discipulas: ' Cadastros De Discípulas  Espiritual',
-        lideres: 'Cadastros De Células ',
+        discipulas: 'Cadastro de Discípula',
+        lideres: 'Cadastro de Células',
         desistencias: 'Histórico de Transferências & Baixas',
         aniversariantes: 'Aniversariantes',
         relatorios: 'Relatório da Liderança',
@@ -2159,7 +2242,7 @@
     }
 
     // =========================================================================
-    // 7. CÉLULAS & LIDERANÇA (HIERARQUIA + ORDEM ALFABÉTICA)
+    // 7. CADASTRO DE CÉLULAS (HIERARQUIA + ORDEM ALFABÉTICA)
     // =========================================================================
     function renderPastasCelulas() {
       const container = document.getElementById('grid-pastas-celulas');
@@ -2540,7 +2623,7 @@
     }
 
     // =========================================================================
-    // 8. DISCÍPULAS & JORNADA ESPIRITUAL (DUPLICIDADE SINALIZADA)
+    // 8. CADASTRO DE DISCÍPULA (PERFIL SOCIAL + DADOS PESSOAIS + CÉLULA + JORNADA)
     // =========================================================================
     function renderDiscipulas() {
       const tbody = document.getElementById('tabela-discipulas');
@@ -2590,7 +2673,7 @@
                 <strong>${d.nome}</strong>
                 ${ehRepetida ? `<span class="badge badge-warning">⚠️ Repetido</span>` : ''}
               </div>
-              <div style="font-size:0.76rem;color:var(--cinza);">${d.telefone || 'Sem telefone'}</div>
+              <div style="font-size:0.76rem;color:var(--cinza);">${d.telefone || 'Sem telefone'}${d.estado_civil ? ` • ${d.estado_civil}` : ''}</div>
             </td>
             <td>${cel ? cel.celular_que_lidera : '—'}</td>
             <td><span class="badge badge-rosa">${unificarHierarquia(d.nivel_lideranca || '144')}</span></td>
@@ -2640,161 +2723,193 @@
         }
       }
 
+      const estadoCivilAtual = existente?.estado_civil || '';
       const lingAtual = existente?.linguagem_amor || '';
       const lingEhPadrao = !lingAtual || LINGUAGENS_AMOR.includes(lingAtual);
       const lingSelectVal = lingEhPadrao ? lingAtual : 'Outros';
       const lingOutrosVal = lingEhPadrao ? '' : lingAtual;
 
+      const avatarInicialHtml = tempFotoDiscipulaBase64
+        ? `<img src="${tempFotoDiscipulaBase64}" alt="${existente?.nome || 'Discípula'}" />`
+        : iniciais(existente?.nome || 'Discípula');
+
       const bodyHtml = `
         <form id="form-discipula" onsubmit="salvarDiscipula(event, ${existente ? `'${existente.id}'` : 'null'})">
-          <div class="form-row" style="margin-bottom:12px;">
-            <div class="form-field">
-              <label for="f-nome">Nome Completo *</label>
-              <input type="text" id="f-nome" value="${existente?.nome || ''}" required />
+          <!-- FOTO DE PERFIL NO TOPO (ESTILO REDE SOCIAL) -->
+          <div class="perfil-social-header">
+            <div class="perfil-avatar-wrap" id="perfil-social-avatar-wrap">${avatarInicialHtml}</div>
+            <div style="text-align:center;">
+              <div style="font-size:0.9rem;font-weight:800;color:var(--preto);">${existente?.nome || 'Foto de Perfil da Discípula'}</div>
+              <div style="font-size:0.75rem;color:var(--cinza);">${existente ? 'Atualize ou remova a foto de perfil' : 'Adicione uma foto estilo rede social'}</div>
             </div>
-            <div class="form-field">
-              <label for="f-telefone">Telefone / WhatsApp</label>
-              <input type="text" id="f-telefone" oninput="mascaraTelefone(this)" value="${existente?.telefone || ''}" placeholder="(71) 99999-9999" />
-            </div>
-          </div>
-
-          <div class="form-row" style="margin-bottom:12px;">
-            <div class="form-field">
-              <label for="f-celula">Célula (Ordem Alfabética) *</label>
-              <select id="f-celula" onchange="sugerirHierarquiaDiscipulaPorCelula()" required>
-                ${celulasOpcoes.map(c => `<option value="${c.id}" ${mesmoId(c.id, celulaSelecionada) ? 'selected' : ''}>${c.celular_que_lidera} (${c.nome} • ${unificarHierarquia(c.geracao || 'Liderança G12')})</option>`).join('')}
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="f-hierarquia">Hierarquia / Geração</label>
-              <select id="f-hierarquia" onchange="this.dataset.editadoManualmente='1'">
-                <option value="Liderança G12" ${hierarquiaPadrao === 'Liderança G12' ? 'selected' : ''}>Liderança G12</option>
-                <option value="144" ${hierarquiaPadrao === '144' ? 'selected' : ''}>144 (Discípula da Liderança G12)</option>
-                <option value="1728" ${hierarquiaPadrao === '1728' ? 'selected' : ''}>1728</option>
-                <option value="20736" ${hierarquiaPadrao === '20736' ? 'selected' : ''}>20736</option>
-                <option value="Discípula" ${hierarquiaPadrao === 'Discípula' ? 'selected' : ''}>Discípula</option>
-              </select>
+            <div class="perfil-social-actions">
+              <label class="btn btn-rosa btn-sm" style="cursor:pointer;">
+                📷 Escolher Foto
+                <input type="file" id="f-foto-input" accept="image/*" style="display:none;" onchange="processarArquivoFotoDiscipula(this)" />
+              </label>
+              <button type="button" class="btn btn-outline btn-sm" onclick="removerFotoDiscipula()">Remover</button>
             </div>
           </div>
 
-          <div class="form-row" style="margin-bottom:12px;">
-            <div class="form-field">
-              <label for="f-linguagem-amor">Linguagem de Amor</label>
-              <select id="f-linguagem-amor" onchange="toggleLinguagemAmorOutros('f')">
-                <option value="">Selecione...</option>
-                ${LINGUAGENS_AMOR.map(l => `<option value="${l}" ${lingSelectVal === l ? 'selected' : ''}>${l}</option>`).join('')}
-              </select>
+          <!-- 1. DADOS PESSOAIS -->
+          <div class="form-bloco">
+            <div class="form-bloco-titulo">👤 1. Dados Pessoais</div>
+            <div class="form-row" style="margin-bottom:12px;">
+              <div class="form-field">
+                <label for="f-nome">Nome Completo *</label>
+                <input type="text" id="f-nome" value="${existente?.nome || ''}" oninput="atualizarAvatarSocialDiscipula()" required />
+              </div>
+              <div class="form-field">
+                <label for="f-telefone">Telefone / WhatsApp</label>
+                <input type="text" id="f-telefone" oninput="mascaraTelefone(this)" value="${existente?.telefone || ''}" placeholder="(71) 99999-9999" />
+              </div>
+              <div class="form-field">
+                <label for="f-nascimento">Data de Nascimento</label>
+                <input type="date" id="f-nascimento" value="${(existente?.data_nascimento || '').slice(0, 10)}" />
+              </div>
+              <div class="form-field">
+                <label for="f-estado-civil">Estado Civil</label>
+                <select id="f-estado-civil">
+                  <option value="">Selecione...</option>
+                  ${ESTADOS_CIVIS.map(ec => `<option value="${ec}" ${estadoCivilAtual === ec ? 'selected' : ''}>${ec}</option>`).join('')}
+                </select>
+              </div>
             </div>
-            <div class="form-field" id="box-linguagem-outros-f" style="display:${lingSelectVal === 'Outros' ? 'flex' : 'none'};">
-              <label for="f-linguagem-amor-outros">Qual Linguagem de Amor?</label>
-              <input type="text" id="f-linguagem-amor-outros" value="${lingOutrosVal}" placeholder="Digite a linguagem de amor" />
+
+            <div class="form-row" style="margin-bottom:12px;">
+              <div class="form-field">
+                <label for="f-linguagem-amor">Linguagem de Amor</label>
+                <select id="f-linguagem-amor" onchange="toggleLinguagemAmorOutros('f')">
+                  <option value="">Selecione...</option>
+                  ${LINGUAGENS_AMOR.map(l => `<option value="${l}" ${lingSelectVal === l ? 'selected' : ''}>${l}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-field" id="box-linguagem-outros-f" style="display:${lingSelectVal === 'Outros' ? 'flex' : 'none'};">
+                <label for="f-linguagem-amor-outros">Qual Linguagem de Amor?</label>
+                <input type="text" id="f-linguagem-amor-outros" value="${lingOutrosVal}" placeholder="Digite a linguagem de amor" />
+              </div>
+              <div class="form-field">
+                <label for="f-cor-favorita">Cor Favorita</label>
+                <input type="text" id="f-cor-favorita" value="${existente?.cor_favorita || ''}" placeholder="Ex: Rosa, Azul, Lilás..." />
+              </div>
             </div>
-            <div class="form-field">
-              <label for="f-cor-favorita">Cor Favorita</label>
-              <input type="text" id="f-cor-favorita" value="${existente?.cor_favorita || ''}" placeholder="Ex: Rosa, Azul, Lilás..." />
+
+            <div class="form-row" style="margin-bottom:8px;">
+              <div class="form-field">
+                <label for="f-municipio">Município</label>
+                <select id="f-municipio" onchange="atualizarBairrosPorMunicipio('f')">
+                  <option value="">Selecione...</option>
+                  <option value="Salvador">Salvador</option>
+                  <option value="Lauro de Freitas">Lauro de Freitas</option>
+                  <option value="Camaçari">Camaçari</option>
+                  <option value="Outros">Outros</option>
+                </select>
+              </div>
+              <div class="form-field" id="box-bairro-select-f">
+                <label for="f-bairro">Bairro</label>
+                <select id="f-bairro" onchange="toggleBairroOutros('f', false)"></select>
+              </div>
+              <div class="form-field" id="box-bairro-manual-f" style="display:none;">
+                <label for="f-bairro-manual">Qual Bairro?</label>
+                <input type="text" id="f-bairro-manual" placeholder="Digite o nome do bairro" />
+              </div>
+            </div>
+
+            <div class="form-row" id="box-bairro-outros-f" style="display:none;">
+              <div class="form-field">
+                <label for="f-municipio-outros">Outro Município</label>
+                <input type="text" id="f-municipio-outros" />
+              </div>
+              <div class="form-field">
+                <label for="f-bairro-outros">Outro Bairro</label>
+                <input type="text" id="f-bairro-outros" />
+              </div>
             </div>
           </div>
 
-          <div class="form-row" style="margin-bottom:12px;">
-            <div class="form-field">
-              <label for="f-municipio">Município</label>
-              <select id="f-municipio" onchange="atualizarBairrosPorMunicipio('f')">
-                <option value="">Selecione...</option>
-                <option value="Salvador">Salvador</option>
-                <option value="Lauro de Freitas">Lauro de Freitas</option>
-                <option value="Camaçari">Camaçari</option>
-                <option value="Outros">Outros</option>
-              </select>
-            </div>
-            <div class="form-field" id="box-bairro-select-f">
-              <label for="f-bairro">Bairro</label>
-              <select id="f-bairro" onchange="toggleBairroOutros('f', false)"></select>
-            </div>
-            <div class="form-field" id="box-bairro-manual-f" style="display:none;">
-              <label for="f-bairro-manual">Qual Bairro?</label>
-              <input type="text" id="f-bairro-manual" placeholder="Digite o nome do bairro" />
-            </div>
-          </div>
-
-          <div class="form-row" id="box-bairro-outros-f" style="display:none;margin-bottom:12px;">
-            <div class="form-field">
-              <label for="f-municipio-outros">Outro Município</label>
-              <input type="text" id="f-municipio-outros" />
-            </div>
-            <div class="form-field">
-              <label for="f-bairro-outros">Outro Bairro</label>
-              <input type="text" id="f-bairro-outros" />
+          <!-- 2. CÉLULA & LIDERANÇA -->
+          <div class="form-bloco">
+            <div class="form-bloco-titulo">🏠 2. Célula &amp; Liderança</div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="f-celula">Célula (Ordem Alfabética) *</label>
+                <select id="f-celula" onchange="sugerirHierarquiaDiscipulaPorCelula()" required>
+                  ${celulasOpcoes.map(c => `<option value="${c.id}" ${mesmoId(c.id, celulaSelecionada) ? 'selected' : ''}>${c.celular_que_lidera} (${c.nome} • ${unificarHierarquia(c.geracao || 'Liderança G12')})</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="f-hierarquia">Hierarquia / Geração</label>
+                <select id="f-hierarquia" onchange="this.dataset.editadoManualmente='1'">
+                  <option value="Liderança G12" ${hierarquiaPadrao === 'Liderança G12' ? 'selected' : ''}>Liderança G12</option>
+                  <option value="144" ${hierarquiaPadrao === '144' ? 'selected' : ''}>144 (Discípula da Liderança G12)</option>
+                  <option value="1728" ${hierarquiaPadrao === '1728' ? 'selected' : ''}>1728</option>
+                  <option value="20736" ${hierarquiaPadrao === '20736' ? 'selected' : ''}>20736</option>
+                  <option value="Discípula" ${hierarquiaPadrao === 'Discípula' ? 'selected' : ''}>Discípula</option>
+                </select>
+              </div>
             </div>
           </div>
 
-          <div class="form-row" style="margin-bottom:12px;">
-            <div class="form-field">
-              <label for="f-nascimento">Data de Nascimento</label>
-              <input type="date" id="f-nascimento" value="${(existente?.data_nascimento || '').slice(0, 10)}" />
+          <!-- 3. JORNADA & QUESTIONÁRIOS -->
+          <div class="form-bloco" style="margin-bottom:0;">
+            <div class="form-bloco-titulo">✝️ 3. Jornada Espiritual &amp; Questionários</div>
+            <div class="form-row" style="margin-bottom:12px;">
+              <div class="form-field">
+                <label for="f-batizada">Batizada nas Águas?</label>
+                <select id="f-batizada">
+                  <option value="Sim" ${isBatizadaRegistro(existente) ? 'selected' : ''}>Sim</option>
+                  <option value="Não" ${!isBatizadaRegistro(existente) ? 'selected' : ''}>Não</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="f-assidua">Assídua na Célula?</label>
+                <select id="f-assidua">
+                  <option value="Sim" ${(existente?.assidua || 'Sim') === 'Sim' ? 'selected' : ''}>Sim</option>
+                  <option value="Não" ${existente?.assidua === 'Não' ? 'selected' : ''}>Não</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="f-culto">Culto Regular?</label>
+                <select id="f-culto">
+                  <option value="Sim" ${(existente?.culto_regular || 'Sim') === 'Sim' ? 'selected' : ''}>Sim</option>
+                  <option value="Não" ${existente?.culto_regular === 'Não' ? 'selected' : ''}>Não</option>
+                </select>
+              </div>
             </div>
-            <div class="form-field">
-              <label for="f-batizada">Batizada nas Águas?</label>
-              <select id="f-batizada">
-                <option value="Sim" ${isBatizadaRegistro(existente) ? 'selected' : ''}>Sim</option>
-                <option value="Não" ${!isBatizadaRegistro(existente) ? 'selected' : ''}>Não</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="f-assidua">Assídua na Célula?</label>
-              <select id="f-assidua">
-                <option value="Sim" ${(existente?.assidua || 'Sim') === 'Sim' ? 'selected' : ''}>Sim</option>
-                <option value="Não" ${existente?.assidua === 'Não' ? 'selected' : ''}>Não</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="f-culto">Culto Regular?</label>
-              <select id="f-culto">
-                <option value="Sim" ${(existente?.culto_regular || 'Sim') === 'Sim' ? 'selected' : ''}>Sim</option>
-                <option value="Não" ${existente?.culto_regular === 'Não' ? 'selected' : ''}>Não</option>
-              </select>
-            </div>
-          </div>
 
-          <div class="form-row" style="margin-bottom:12px;">
-            <div class="form-field">
-              <label for="f-uv">UV Concluída?</label>
-              <select id="f-uv">
-                <option value="Não" ${(existente?.uv || 'Não') === 'Não' ? 'selected' : ''}>Não</option>
-                <option value="Sim" ${existente?.uv === 'Sim' ? 'selected' : ''}>Sim</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="f-reencontro">Reencontro?</label>
-              <select id="f-reencontro">
-                <option value="Não" ${(existente?.reencontro || 'Não') === 'Não' ? 'selected' : ''}>Não</option>
-                <option value="Sim" ${existente?.reencontro === 'Sim' ? 'selected' : ''}>Sim</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="f-cd">Capacitação Destino (CD)</label>
-              <select id="f-cd">
-                <option value="Ainda não fez" ${(!existente?.cd || existente?.cd === 'Ainda não fez') ? 'selected' : ''}>Ainda não fez</option>
-                <option value="Nível 1" ${existente?.cd === 'Nível 1' ? 'selected' : ''}>Nível 1</option>
-                <option value="Nível 2" ${existente?.cd === 'Nível 2' ? 'selected' : ''}>Nível 2</option>
-                <option value="Nível 3" ${existente?.cd === 'Nível 3' ? 'selected' : ''}>Nível 3</option>
-                <option value="Concluído" ${existente?.cd === 'Concluído' ? 'selected' : ''}>Concluído</option>
-                <option value="Desistiu" ${existente?.cd === 'Desistiu' ? 'selected' : ''}>Desistiu</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="f-formatura">Formatura CD?</label>
-              <select id="f-formatura">
-                <option value="Não" ${(existente?.formatura_cd || 'Não') === 'Não' ? 'selected' : ''}>Não</option>
-                <option value="Sim" ${existente?.formatura_cd === 'Sim' ? 'selected' : ''}>Sim</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-field">
-            <label>Foto da Discípula</label>
-            <div class="file-upload-box">
-              <img id="preview-foto-discipula" class="file-preview-thumb" src="${tempFotoDiscipulaBase64 || ''}" style="${tempFotoDiscipulaBase64 ? '' : 'display:none;'}" />
-              <input type="file" accept="image/*" onchange="processarArquivoFotoDiscipula(this)" />
+            <div class="form-row">
+              <div class="form-field">
+                <label for="f-uv">UV Concluída?</label>
+                <select id="f-uv">
+                  <option value="Não" ${(existente?.uv || 'Não') === 'Não' ? 'selected' : ''}>Não</option>
+                  <option value="Sim" ${existente?.uv === 'Sim' ? 'selected' : ''}>Sim</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="f-reencontro">Reencontro?</label>
+                <select id="f-reencontro">
+                  <option value="Não" ${(existente?.reencontro || 'Não') === 'Não' ? 'selected' : ''}>Não</option>
+                  <option value="Sim" ${existente?.reencontro === 'Sim' ? 'selected' : ''}>Sim</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="f-cd">Capacitação Destino (CD)</label>
+                <select id="f-cd">
+                  <option value="Ainda não fez" ${(!existente?.cd || existente?.cd === 'Ainda não fez') ? 'selected' : ''}>Ainda não fez</option>
+                  <option value="Nível 1" ${existente?.cd === 'Nível 1' ? 'selected' : ''}>Nível 1</option>
+                  <option value="Nível 2" ${existente?.cd === 'Nível 2' ? 'selected' : ''}>Nível 2</option>
+                  <option value="Nível 3" ${existente?.cd === 'Nível 3' ? 'selected' : ''}>Nível 3</option>
+                  <option value="Concluído" ${existente?.cd === 'Concluído' ? 'selected' : ''}>Concluído</option>
+                  <option value="Desistiu" ${existente?.cd === 'Desistiu' ? 'selected' : ''}>Desistiu</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="f-formatura">Formatura CD?</label>
+                <select id="f-formatura">
+                  <option value="Não" ${(existente?.formatura_cd || 'Não') === 'Não' ? 'selected' : ''}>Não</option>
+                  <option value="Sim" ${existente?.formatura_cd === 'Sim' ? 'selected' : ''}>Sim</option>
+                </select>
+              </div>
             </div>
           </div>
         </form>
@@ -2811,6 +2926,35 @@
       if (existente?.endereco) preencherMunicipioBairroDoEndereco(existente.endereco, 'f');
     }
 
+    async function executarEscritaDiscipulasComFallback(modo, payloadBase, discipulaId = null) {
+      const payloadAtual = { ...payloadBase };
+      let tentativas = 0;
+      let ultimoResultado = null;
+
+      while (tentativas < 8) {
+        tentativas++;
+        ultimoResultado = modo === 'update'
+          ? await supabaseClient.from('discipulas').update(payloadAtual).eq('id', discipulaId).select()
+          : await supabaseClient.from('discipulas').insert(payloadAtual).select();
+
+        if (!ultimoResultado.error) {
+          return { data: ultimoResultado.data, error: null, payloadUsado: payloadAtual };
+        }
+
+        const colunaAusente = extrairColunaAusenteSchemaCache(ultimoResultado.error);
+        if (!colunaAusente || !(colunaAusente in payloadAtual)) {
+          break;
+        }
+        delete payloadAtual[colunaAusente];
+      }
+
+      return {
+        data: ultimoResultado?.data || null,
+        error: ultimoResultado?.error || new Error('Falha ao salvar discípula'),
+        payloadUsado: payloadAtual
+      };
+    }
+
     async function salvarDiscipula(e, discipulaId = null) {
       e.preventDefault();
       setSyncStatus('⏳ Salvando discípula...', 'loading');
@@ -2819,6 +2963,7 @@
       const celIdEscolhida = document.getElementById('f-celula').value;
       const batizadaVal = document.getElementById('f-batizada').value === 'Sim';
 
+      const estadoCivilVal = document.getElementById('f-estado-civil')?.value || '';
       const lingSel = document.getElementById('f-linguagem-amor')?.value || '';
       const lingOutros = document.getElementById('f-linguagem-amor-outros')?.value.trim() || '';
       const linguagemAmorFinal = lingSel === 'Outros' ? (lingOutros || 'Outros') : lingSel;
@@ -2827,6 +2972,7 @@
       const payload = {
         nome: document.getElementById('f-nome').value.trim(),
         telefone: document.getElementById('f-telefone').value.trim(),
+        estado_civil: estadoCivilVal,
         lider_id: resolverValorIdSupabase(celIdEscolhida, existente),
         nivel_lideranca: unificarHierarquia(document.getElementById('f-hierarquia').value),
         linguagem_amor: linguagemAmorFinal,
@@ -2840,27 +2986,29 @@
         reencontro: document.getElementById('f-reencontro').value,
         cd: document.getElementById('f-cd').value,
         formatura_cd: document.getElementById('f-formatura').value,
-        foto_url: tempFotoDiscipulaBase64 || (existente?.foto_url || '')
+        foto_url: tempFotoDiscipulaBase64
       };
 
       if (existente) {
-        const { error } = await supabaseClient.from('discipulas').update(payload).eq('id', existente.id);
-        if (error) {
+        const res = await executarEscritaDiscipulasComFallback('update', payload, existente.id);
+        if (res.error) {
           setSyncStatus('🔴 Erro ao salvar', 'error');
-          alert('Erro ao atualizar discípula: ' + error.message);
+          alert('Erro ao atualizar discípula: ' + res.error.message);
           return;
         }
-        Object.assign(existente, payload);
+        const registroFinal = (res.data && res.data[0]) || { ...existente, ...payload, ...res.payloadUsado };
+        Object.assign(existente, registroFinal);
       } else {
         payload.id = gerarNovoId();
         payload.data_cadastro = new Date().toISOString().slice(0, 10);
-        const { data, error } = await supabaseClient.from('discipulas').insert(payload).select();
-        if (error) {
+        const res = await executarEscritaDiscipulasComFallback('insert', payload);
+        if (res.error) {
           setSyncStatus('🔴 Erro ao salvar', 'error');
-          alert('Erro ao cadastrar discípula: ' + error.message);
+          alert('Erro ao cadastrar discípula: ' + res.error.message);
           return;
         }
-        db.discipulas.push((data && data[0]) || payload);
+        const registroFinal = (res.data && res.data[0]) || { ...payload, ...res.payloadUsado };
+        db.discipulas.push(registroFinal);
       }
 
       setSyncStatus('🟢 Supabase Conectado', 'online');
