@@ -873,13 +873,22 @@
     ];
 
     const ESTADOS_CIVIS = [
-      "Solteira",
       "Casada",
-      "União Estável",
-      "Divorciada",
-      "Viúva",
-      "Noiva"
+      "Solteira",
+      "Outros"
     ];
+
+    const MODALIDADES_CELULA = [
+      "Presencial",
+      "Híbrida"
+    ];
+
+    function toggleEstadoCivilOutros() {
+      const sel = document.getElementById('f-estado-civil');
+      const box = document.getElementById('box-estado-civil-outros');
+      if (!sel || !box) return;
+      box.style.display = sel.value === 'Outros' ? 'flex' : 'none';
+    }
 
     const LINGUAGENS_AMOR = [
       "Palavras de Afirmação",
@@ -2014,8 +2023,8 @@
       if (tipo === 'celulas') {
         titulo = `🏠 Células Ativas (${m.celulasReaisAtivas.length})`;
         htmlLista = m.celulasReaisAtivas.length ? `
-          <div class="table-wrap"><table><thead><tr><th>Célula</th><th>Líder</th><th>Hierarquia</th><th>Dia/Horário &amp; Abertura</th><th>Local</th></tr></thead><tbody>
-            ${m.celulasReaisAtivas.map(c => `<tr><td><strong>${c.celular_que_lidera || 'Célula'}</strong></td><td>${c.nome || '—'}</td><td><span class="badge badge-dourado">${unificarHierarquia(c.geracao || '—')}</span></td><td>${c.dia_horario || 'A definir'}</td><td>${c.local || 'Não informado'}</td></tr>`).join('')}
+          <div class="table-wrap"><table><thead><tr><th>Célula</th><th>Líder</th><th>Hierarquia</th><th>Dia/Horário &amp; Abertura</th><th>Modalidade</th><th>Local</th></tr></thead><tbody>
+            ${m.celulasReaisAtivas.map(c => `<tr><td><strong>${c.celular_que_lidera || 'Célula'}</strong></td><td>${c.nome || '—'}</td><td><span class="badge badge-dourado">${unificarHierarquia(c.geracao || '—')}</span></td><td>${c.dia_horario || 'A definir'}</td><td>${c.modalidade || '—'}</td><td>${c.local || 'Não informado'}</td></tr>`).join('')}
           </tbody></table></div>` : '<div class="empty-state"><p>Nenhuma célula ativa encontrada.</p></div>';
       } else if (tipo === 'discipulas') {
         titulo = `🌸 Total de Discípulas Cadastradas (${m.discipulasUnicas.length})`;
@@ -2282,6 +2291,7 @@
             <div class="folder-details">
               <div><strong>Hierarquia:</strong> ${unificarHierarquia(cel.geracao || '—')}</div>
               <div><strong>Dia/Horário &amp; Abertura:</strong> ${cel.dia_horario || 'A definir'}</div>
+              <div><strong>Modalidade:</strong> ${cel.modalidade || 'Não informada'}</div>
               <div><strong>Local:</strong> ${cel.local || 'Não informado'}</div>
             </div>
             <div class="folder-meta">
@@ -2391,6 +2401,16 @@
             <div class="form-field">
               <label for="c-data-abertura">Data de Abertura (Inauguração)</label>
               <input type="date" id="c-data-abertura" value="${parsedDH.dataAbertura}" />
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom:12px;">
+            <div class="form-field">
+              <label for="c-modalidade">Modalidade da Célula</label>
+              <select id="c-modalidade">
+                <option value="">Selecione...</option>
+                ${MODALIDADES_CELULA.map(m => `<option value="${m}" ${(existente?.modalidade || '') === m ? 'selected' : ''}>${m}</option>`).join('')}
+              </select>
             </div>
           </div>
 
@@ -2532,6 +2552,7 @@
         parent_id: parentVal ? resolverValorIdSupabase(parentVal, existente) : null,
         dia_horario: diaHorarioFinal,
         local: localBase,
+        modalidade: document.getElementById('c-modalidade')?.value || '',
         foto_celula_url: tempFotoCelulaBase64 || (existente?.foto_celula_url || ''),
         ativa: true
       };
@@ -2723,7 +2744,10 @@
         }
       }
 
-      const estadoCivilAtual = existente?.estado_civil || '';
+      const estadoCivilExistente = existente?.estado_civil || '';
+      const estadoCivilEhPadrao = !estadoCivilExistente || ['Casada', 'Solteira'].includes(estadoCivilExistente);
+      const estadoCivilAtual = estadoCivilEhPadrao ? estadoCivilExistente : 'Outros';
+      const estadoCivilOutrosVal = estadoCivilEhPadrao ? '' : (estadoCivilExistente === 'Outros' ? '' : estadoCivilExistente);
       const lingAtual = existente?.linguagem_amor || '';
       const lingEhPadrao = !lingAtual || LINGUAGENS_AMOR.includes(lingAtual);
       const lingSelectVal = lingEhPadrao ? lingAtual : 'Outros';
@@ -2769,10 +2793,14 @@
               </div>
               <div class="form-field">
                 <label for="f-estado-civil">Estado Civil</label>
-                <select id="f-estado-civil">
+                <select id="f-estado-civil" onchange="toggleEstadoCivilOutros()">
                   <option value="">Selecione...</option>
                   ${ESTADOS_CIVIS.map(ec => `<option value="${ec}" ${estadoCivilAtual === ec ? 'selected' : ''}>${ec}</option>`).join('')}
                 </select>
+              </div>
+              <div class="form-field" id="box-estado-civil-outros" style="display:${estadoCivilAtual === 'Outros' ? 'flex' : 'none'};">
+                <label for="f-estado-civil-outros">Qual Estado Civil?</label>
+                <input type="text" id="f-estado-civil-outros" value="${estadoCivilOutrosVal}" placeholder="Digite o estado civil" />
               </div>
             </div>
 
@@ -2825,6 +2853,13 @@
                 <input type="text" id="f-bairro-outros" />
               </div>
             </div>
+
+            <div class="form-row" style="margin-top:8px;">
+              <div class="form-field">
+                <label for="f-rua">Nome da Rua</label>
+                <input type="text" id="f-rua" value="${existente?.rua || ''}" placeholder="Ex: Rua das Flores, 120" />
+              </div>
+            </div>
           </div>
 
           <!-- 2. CÉLULA & LIDERANÇA -->
@@ -2852,7 +2887,7 @@
 
           <!-- 3. JORNADA & QUESTIONÁRIOS -->
           <div class="form-bloco" style="margin-bottom:0;">
-            <div class="form-bloco-titulo">✝️ 3. Jornada Espiritual &amp; Questionários</div>
+            <div class="form-bloco-titulo">✝️ 3. Jornada Espiritual</div>
             <div class="form-row" style="margin-bottom:12px;">
               <div class="form-field">
                 <label for="f-batizada">Batizada nas Águas?</label>
@@ -2963,7 +2998,10 @@
       const celIdEscolhida = document.getElementById('f-celula').value;
       const batizadaVal = document.getElementById('f-batizada').value === 'Sim';
 
-      const estadoCivilVal = document.getElementById('f-estado-civil')?.value || '';
+      const estadoCivilSel = document.getElementById('f-estado-civil')?.value || '';
+      const estadoCivilOutros = document.getElementById('f-estado-civil-outros')?.value.trim() || '';
+      const estadoCivilVal = estadoCivilSel === 'Outros' ? (estadoCivilOutros || 'Outros') : estadoCivilSel;
+      const ruaVal = document.getElementById('f-rua')?.value.trim() || '';
       const lingSel = document.getElementById('f-linguagem-amor')?.value || '';
       const lingOutros = document.getElementById('f-linguagem-amor-outros')?.value.trim() || '';
       const linguagemAmorFinal = lingSel === 'Outros' ? (lingOutros || 'Outros') : lingSel;
@@ -2973,6 +3011,7 @@
         nome: document.getElementById('f-nome').value.trim(),
         telefone: document.getElementById('f-telefone').value.trim(),
         estado_civil: estadoCivilVal,
+        rua: ruaVal,
         lider_id: resolverValorIdSupabase(celIdEscolhida, existente),
         nivel_lideranca: unificarHierarquia(document.getElementById('f-hierarquia').value),
         linguagem_amor: linguagemAmorFinal,
