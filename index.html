@@ -177,6 +177,12 @@
       padding: 8px 10px; border: 1px solid var(--borda); border-radius: 10px;
       font-size: 0.84rem; background: #FFF; color: var(--preto);
     }
+    .form-field select:disabled {
+      background: #F1F5F9;
+      color: #475569;
+      cursor: not-allowed;
+      font-weight: 600;
+    }
     .form-field textarea { min-height: 76px; resize: vertical; }
 
     .table-wrap { overflow-x: auto; }
@@ -1039,28 +1045,95 @@
       }
     }
 
-    // ================= HIERARQUIA G12 -> 144 -> 1728 -> 20736 =================
+    // ================= HIERARQUIA G12 -> 144 -> 1728 -> 20736 (CONECTADO AO BANCO) =================
     function obterLideresG12Disponiveis(nomeAtual = '') {
-      const nomes = new Set();
+      const mapa = new Map();
+      const adicionar = (nome) => {
+        const limpo = String(nome || '').trim();
+        if (!limpo) return;
+        const chave = normalizarNome(limpo);
+        if (!mapa.has(chave)) mapa.set(chave, limpo);
+      };
 
+      // 1. Banco: tabela lideres
       db.lideres.forEach(l => {
         if (l.ativa === false || isRegistroMacroOrganizacao(l)) return;
-        if (unificarHierarquia(l.geracao) === 'Liderança G12' && l.nome && String(l.nome).trim()) {
-          nomes.add(String(l.nome).trim());
+        if (unificarHierarquia(l.geracao) === 'Liderança G12') {
+          adicionar(l.nome);
         }
       });
 
+      // 2. Banco: tabela discipulas
       db.discipulas.forEach(d => {
-        if (unificarHierarquia(d.nivel_lideranca) === 'Liderança G12' && d.nome && String(d.nome).trim()) {
-          nomes.add(String(d.nome).trim());
+        if (unificarHierarquia(d.nivel_lideranca) === 'Liderança G12') {
+          adicionar(d.nome);
         }
       });
 
-      if (nomeAtual && String(nomeAtual).trim()) {
-        nomes.add(String(nomeAtual).trim());
+      // 3. Banco: tabela usuarios (acessos com perfil G12)
+      db.usuarios.forEach(u => {
+        if (
+          unificarHierarquia(u.perfil_nome) === 'Liderança G12' ||
+          unificarHierarquia(u.perfil_id) === 'Liderança G12'
+        ) {
+          adicionar(u.nome);
+        }
+      });
+
+      if (nomeAtual) adicionar(nomeAtual);
+
+      return Array.from(mapa.values()).sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
+    }
+
+    function calcularCoberturaAutomatica(geracao, nomeLider, celulaExistente = null) {
+      const rootMacro = getCelulaMacroRoot();
+      const macroId = rootMacro ? String(rootMacro.id) : '';
+      const genUnif = unificarHierarquia(geracao);
+
+      if (celulaExistente && celulaExistente.parent_id != null && celulaExistente.parent_id !== '') {
+        return String(celulaExistente.parent_id);
       }
 
-      return Array.from(nomes).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      if (genUnif === 'Liderança G12') {
+        return macroId;
+      }
+
+      const chaveLider = normalizarNome(nomeLider);
+      if (chaveLider) {
+        const celulaDaLiderG12 = db.lideres.find(l =>
+          l.ativa !== false &&
+          !isRegistroMacroOrganizacao(l) &&
+          (!celulaExistente || !mesmoId(l.id, celulaExistente.id)) &&
+          normalizarNome(l.nome) === chaveLider &&
+          unificarHierarquia(l.geracao) === 'Liderança G12'
+        );
+        if (celulaDaLiderG12) return String(celulaDaLiderG12.id);
+
+        const qualquerCelulaDaLider = db.lideres.find(l =>
+          l.ativa !== false &&
+          !isRegistroMacroOrganizacao(l) &&
+          (!celulaExistente || !mesmoId(l.id, celulaExistente.id)) &&
+          normalizarNome(l.nome) === chaveLider
+        );
+        if (qualquerCelulaDaLider) return String(qualquerCelulaDaLider.id);
+      }
+
+      return macroId;
+    }
+
+    function sincronizarCoberturaCongelada() {
+      const selParent = document.getElementById('c-parent');
+      const selGeracao = document.getElementById('c-geracao');
+      const hiddenParent = document.getElementById('c-parent-hidden');
+      if (!selParent || !selGeracao) return;
+
+      const celIdEdit = selParent.dataset.editId || '';
+      const celExistente = celIdEdit ? db.lideres.find(c => mesmoId(c.id, celIdEdit)) : null;
+      const nomeLider = obterNomeLiderSelecionado();
+      const idCobertura = calcularCoberturaAutomatica(selGeracao.value, nomeLider, celExistente);
+
+      selParent.value = idCobertura;
+      if (hiddenParent) hiddenParent.value = idCobertura;
     }
 
     function calcularProximaGeracaoHierarquica(geracaoOuHierarquia) {
@@ -1073,22 +1146,14 @@
 
     function aplicarLogicaHierarquiaCelula() {
       const nomeLider = obterNomeLiderSelecionado();
-      const parentId = document.getElementById('c-parent')?.value || '';
       const selGeracao = document.getElementById('c-geracao');
       if (!selGeracao) return;
 
       const ehLiderG12 = obterLideresG12Disponiveis().some(n => normalizarNome(n) === normalizarNome(nomeLider));
-      const celPai = db.lideres.find(c => mesmoId(c.id, parentId));
-      const paiEhG12OuMacro = Boolean(
-        celPai &&
-        (isRegistroMacroOrganizacao(celPai) || unificarHierarquia(celPai.geracao) === 'Liderança G12')
-      );
-
-      if (ehLiderG12 || paiEhG12OuMacro) {
-        if (!selGeracao.dataset.editadoManualmente) {
-          selGeracao.value = '144';
-        }
+      if (ehLiderG12 && !selGeracao.dataset.editadoManualmente) {
+        selGeracao.value = '144';
       }
+      sincronizarCoberturaCongelada();
     }
 
     function toggleNomeLiderManual() {
@@ -2185,9 +2250,9 @@
       const paisDisponiveis = ordenarCelulasHierarquiaEAlfabetica(
         db.lideres.filter(l => l.ativa !== false && (!existente || !mesmoId(l.id, existente.id)))
       );
-      const parentAtual = existente ? normalizarId(existente.parent_id) : normalizarId(getCelulaMacroRoot()?.id || '');
       const parsedDH = parseDiaHoraEDataAbertura(existente?.dia_horario || '');
       const geracaoPadrao = unificarHierarquia(existente?.geracao || calcularProximaGeracaoHierarquica('Liderança G12'));
+      const parentCalculado = calcularCoberturaAutomatica(geracaoPadrao, nomeAtualLider, existente);
 
       const bodyHtml = `
         <form id="form-lider" onsubmit="salvarLider(event, ${existente ? `'${existente.id}'` : 'null'})">
@@ -2199,18 +2264,18 @@
             <div class="form-field">
               <label for="c-nome-lider-select">Nome da Líder (Liderança G12) *</label>
               <select id="c-nome-lider-select" onchange="toggleNomeLiderManual()" required>
-                <option value="">Selecione uma líder...</option>
+                <option value="">Selecione uma líder do banco...</option>
                 ${lideresG12.map(n => `<option value="${n}" ${estaNaListaG12 && nomeAtualLider === n ? 'selected' : ''}>${n}</option>`).join('')}
                 <option value="__MANUAL__" ${nomeAtualLider && !estaNaListaG12 ? 'selected' : ''}>+ Digitar outro nome manualmente</option>
               </select>
-              <input type="text" id="c-nome-lider-manual" value="${!estaNaListaG12 ? nomeAtualLider : ''}" placeholder="Digite o nome da líder" style="margin-top:6px;display:${nomeAtualLider && !estaNaListaG12 ? 'block' : 'none'};" />
+              <input type="text" id="c-nome-lider-manual" value="${!estaNaListaG12 ? nomeAtualLider : ''}" placeholder="Digite o nome da líder" style="margin-top:6px;display:${nomeAtualLider && !estaNaListaG12 ? 'block' : 'none'};" oninput="sincronizarCoberturaCongelada()" />
             </div>
           </div>
 
           <div class="form-row" style="margin-bottom:12px;">
             <div class="form-field">
               <label for="c-geracao">Geração / Nível (Hierarquia)</label>
-              <select id="c-geracao" onchange="this.dataset.editadoManualmente='1'">
+              <select id="c-geracao" onchange="this.dataset.editadoManualmente='1'; sincronizarCoberturaCongelada();">
                 <option value="Liderança G12" ${geracaoPadrao === 'Liderança G12' ? 'selected' : ''}>Liderança G12</option>
                 <option value="144" ${geracaoPadrao === '144' ? 'selected' : ''}>144 (Discípulas da Liderança G12)</option>
                 <option value="1728" ${geracaoPadrao === '1728' ? 'selected' : ''}>1728</option>
@@ -2219,11 +2284,12 @@
               </select>
             </div>
             <div class="form-field">
-              <label for="c-parent">Cobertura / Célula Pai</label>
-              <select id="c-parent" onchange="aplicarLogicaHierarquiaCelula()">
+              <label for="c-parent">🔒 Cobertura / Célula Pai (Automático)</label>
+              <select id="c-parent" disabled data-edit-id="${existente ? existente.id : ''}">
                 <option value="">Sem vínculo superior</option>
-                ${paisDisponiveis.map(p => `<option value="${p.id}" ${mesmoId(p.id, parentAtual) ? 'selected' : ''}>${p.celular_que_lidera || p.nome} (${p.nome})</option>`).join('')}
+                ${paisDisponiveis.map(p => `<option value="${p.id}" ${mesmoId(p.id, parentCalculado) ? 'selected' : ''}>${p.celular_que_lidera || p.nome} (${p.nome})</option>`).join('')}
               </select>
+              <input type="hidden" id="c-parent-hidden" value="${parentCalculado}" />
             </div>
           </div>
 
@@ -2303,6 +2369,7 @@
       );
 
       toggleNomeLiderManual();
+      sincronizarCoberturaCongelada();
       atualizarBairrosPorMunicipio('c', false);
       if (existente?.local) preencherMunicipioBairroDoEndereco(existente.local, 'c');
     }
@@ -2371,7 +2438,8 @@
       setSyncStatus('⏳ Salvando célula...', 'loading');
 
       const existente = celulaId ? db.lideres.find(c => mesmoId(c.id, celulaId)) : null;
-      const parentVal = document.getElementById('c-parent').value;
+      const geracaoVal = unificarHierarquia(document.getElementById('c-geracao').value);
+      const parentVal = document.getElementById('c-parent-hidden')?.value || calcularCoberturaAutomatica(geracaoVal, nomeLider, existente);
       const diaHorarioFinal = montarDiaHorarioCelula();
       const localLivre = document.getElementById('c-local').value.trim();
       const localSelecionado = montarEnderecoCompleto('c');
@@ -2380,7 +2448,7 @@
       const payload = {
         celular_que_lidera: document.getElementById('c-nome-celula').value.trim(),
         nome: nomeLider,
-        geracao: unificarHierarquia(document.getElementById('c-geracao').value),
+        geracao: geracaoVal,
         parent_id: parentVal ? resolverValorIdSupabase(parentVal, existente) : null,
         dia_horario: diaHorarioFinal,
         local: localBase,
