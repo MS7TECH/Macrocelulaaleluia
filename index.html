@@ -579,6 +579,49 @@
                 </div>
                 <button type="button" class="btn btn-rosa" id="btn-nova-celula" onclick="abrirModalLider()">+ Criar Nova Célula (Abertura)</button>
               </div>
+              <div class="form-row" id="barra-filtros-celulas" style="margin-bottom:16px;align-items:end;">
+                <div class="form-field" style="flex:2;min-width:220px;">
+                  <label for="busca-celula">🔎 Buscar</label>
+                  <input type="search" id="busca-celula" placeholder="Nome da célula, líder ou local..." oninput="renderPastasCelulas()" />
+                </div>
+                <div class="form-field">
+                  <label for="filtro-celula-hierarquia">Hierarquia</label>
+                  <select id="filtro-celula-hierarquia" onchange="renderPastasCelulas()">
+                    <option value="">Todas</option>
+                    <option value="Liderança G12">Liderança G12</option>
+                    <option value="144">144</option>
+                    <option value="1728">1728</option>
+                    <option value="20736">20736</option>
+                    <option value="Célula">Célula</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="filtro-celula-modalidade">Modalidade</label>
+                  <select id="filtro-celula-modalidade" onchange="renderPastasCelulas()">
+                    <option value="">Todas</option>
+                    <option value="Presencial">Presencial</option>
+                    <option value="Híbrida">Híbrida</option>
+                    <option value="__NAO__">Não informada</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="filtro-celula-dia">Dia da semana</label>
+                  <select id="filtro-celula-dia" onchange="renderPastasCelulas()">
+                    <option value="">Todos</option>
+                    <option value="Segunda">Segunda-feira</option>
+                    <option value="Terça">Terça-feira</option>
+                    <option value="Quarta">Quarta-feira</option>
+                    <option value="Quinta">Quinta-feira</option>
+                    <option value="Sexta">Sexta-feira</option>
+                    <option value="Sábado">Sábado</option>
+                    <option value="Domingo">Domingo</option>
+                  </select>
+                </div>
+                <div class="form-field" style="flex:0 0 auto;">
+                  <button type="button" class="btn btn-outline" onclick="limparFiltrosCelulas()">Limpar</button>
+                </div>
+              </div>
+              <div id="contador-celulas" style="font-size:0.8rem;color:var(--cinza);margin-bottom:10px;"></div>
               <div id="grid-pastas-celulas"></div>
             </div>
           </section>
@@ -2253,14 +2296,48 @@
     // =========================================================================
     // 7. CADASTRO DE CÉLULAS (HIERARQUIA + ORDEM ALFABÉTICA)
     // =========================================================================
+    function limparFiltrosCelulas() {
+      ['busca-celula', 'filtro-celula-hierarquia', 'filtro-celula-modalidade', 'filtro-celula-dia'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      renderPastasCelulas();
+    }
+
     function renderPastasCelulas() {
       const container = document.getElementById('grid-pastas-celulas');
-      const celulas = ordenarCelulasHierarquiaEAlfabetica(
+      const todasCelulas = ordenarCelulasHierarquiaEAlfabetica(
         getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c))
       );
 
-      if (!celulas.length) {
+      const termo = normalizarNome(document.getElementById('busca-celula')?.value || '');
+      const fHier = document.getElementById('filtro-celula-hierarquia')?.value || '';
+      const fMod = document.getElementById('filtro-celula-modalidade')?.value || '';
+      const fDia = normalizarNome(document.getElementById('filtro-celula-dia')?.value || '');
+
+      const celulas = todasCelulas.filter(c => {
+        if (termo) {
+          const texto = normalizarNome([c.celular_que_lidera, c.nome, c.local, c.dia_horario].join(' '));
+          if (!texto.includes(termo)) return false;
+        }
+        if (fHier && unificarHierarquia(c.geracao) !== fHier) return false;
+        if (fMod) {
+          if (fMod === '__NAO__') { if (c.modalidade) return false; }
+          else if (c.modalidade !== fMod) return false;
+        }
+        if (fDia && !normalizarNome(c.dia_horario || '').includes(fDia)) return false;
+        return true;
+      });
+
+      const contador = document.getElementById('contador-celulas');
+      if (contador) contador.textContent = `Exibindo ${celulas.length} de ${todasCelulas.length} célula(s)`;
+
+      if (!todasCelulas.length) {
         container.innerHTML = '<div class="empty-state"><p>Nenhuma célula ativa encontrada para o seu escopo.</p></div>';
+        return;
+      }
+      if (!celulas.length) {
+        container.innerHTML = '<div class="empty-state"><p>Nenhuma célula encontrada com esses filtros.</p></div>';
         return;
       }
 
@@ -2694,7 +2771,7 @@
                 <strong>${d.nome}</strong>
                 ${ehRepetida ? `<span class="badge badge-warning">⚠️ Repetido</span>` : ''}
               </div>
-              <div style="font-size:0.76rem;color:var(--cinza);">${d.telefone || 'Sem telefone'}${d.estado_civil ? ` • ${d.estado_civil}` : ''}</div>
+              <div style="font-size:0.76rem;color:var(--cinza);">${d.telefone || 'Sem telefone'}${d.email ? ` • ${d.email}` : ''}${d.estado_civil ? ` • ${d.estado_civil}` : ''}</div>
             </td>
             <td>${cel ? cel.celular_que_lidera : '—'}</td>
             <td><span class="badge badge-rosa">${unificarHierarquia(d.nivel_lideranca || '144')}</span></td>
@@ -2786,6 +2863,10 @@
               <div class="form-field">
                 <label for="f-telefone">Telefone / WhatsApp</label>
                 <input type="text" id="f-telefone" oninput="mascaraTelefone(this)" value="${existente?.telefone || ''}" placeholder="(71) 99999-9999" />
+              </div>
+              <div class="form-field">
+                <label for="f-email">E-mail</label>
+                <input type="email" id="f-email" value="${existente?.email || ''}" placeholder="exemplo@email.com" />
               </div>
               <div class="form-field">
                 <label for="f-nascimento">Data de Nascimento</label>
@@ -3010,6 +3091,7 @@
       const payload = {
         nome: document.getElementById('f-nome').value.trim(),
         telefone: document.getElementById('f-telefone').value.trim(),
+        email: document.getElementById('f-email')?.value.trim() || '',
         estado_civil: estadoCivilVal,
         rua: ruaVal,
         lider_id: resolverValorIdSupabase(celIdEscolhida, existente),
