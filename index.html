@@ -179,25 +179,11 @@
     }
     .form-field textarea { min-height: 76px; resize: vertical; }
 
-    .horarios-extra-box {
-      border: 1px dashed var(--rosa-medio);
-      background: #FFFDF9;
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-    }
-    .horario-extra-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 8px;
-      margin-top: 8px;
-      align-items: center;
-    }
-
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--borda); text-align: left; vertical-align: middle; }
     th { background: #F8FAFC; font-weight: 700; color: #475569; font-size: 0.76rem; text-transform: uppercase; }
+    tr.row-duplicada { background: #FFFBEB; }
 
     .foto-disc {
       width: 36px; height: 36px; border-radius: 50%;
@@ -211,6 +197,7 @@
     .duplicidade-banner {
       background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E;
       padding: 10px 14px; border-radius: 10px; font-size: 0.82rem; margin-bottom: 12px;
+      line-height: 1.5;
     }
 
     /* ================= STATS & CARDS ================= */
@@ -232,6 +219,21 @@
     .cd-item-header { display: flex; justify-content: space-between; align-items: center; }
     .cd-item-header h4 { font-size: 0.84rem; }
     .cd-item-header .val { font-size: 1.2rem; font-weight: 800; color: var(--rosa-escuro); }
+
+    .grupo-hierarquia-header {
+      background: linear-gradient(90deg, var(--rosa-claro), #FFFDF5);
+      border: 1px solid var(--rosa-medio);
+      color: var(--rosa-escuro);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 18px 0 12px;
+    }
+    .grupo-hierarquia-header:first-child { margin-top: 0; }
 
     .folders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 14px; }
     .celula-folder-card {
@@ -349,7 +351,6 @@
       .sidebar.open { transform: translateX(0); }
       .main-area { margin-left: 0; }
       .menu-toggle { display: inline-flex; }
-      .horario-extra-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -463,11 +464,11 @@
               <div class="section-header">
                 <div>
                   <h3>🏠 Células Ativas</h3>
-                  <p style="font-size:0.8rem;color:var(--cinza);">Abra novas células, gerencie integrantes e acompanhe a cobertura espiritual.</p>
+                  <p style="font-size:0.8rem;color:var(--cinza);">Organizadas por hierarquia (Liderança G12 ➔ 144 ➔ 1728) e em ordem alfabética.</p>
                 </div>
                 <button type="button" class="btn btn-rosa" id="btn-nova-celula" onclick="abrirModalLider()">+ Criar Nova Célula (Abertura)</button>
               </div>
-              <div class="folders-grid" id="grid-pastas-celulas"></div>
+              <div id="grid-pastas-celulas"></div>
             </div>
           </section>
 
@@ -483,7 +484,7 @@
                   <input type="text" id="busca-discipula" placeholder="Buscar discípula por nome..." oninput="renderDiscipulas()" style="padding:8px 12px;border:1px solid var(--borda);border-radius:10px;font-size:0.84rem;" />
                   <select id="filtro-hierarquia-discipulas" onchange="renderDiscipulas()" style="padding:8px 12px;border:1px solid var(--borda);border-radius:10px;font-size:0.84rem;">
                     <option value="">Todas as Hierarquias</option>
-                    <option value="G12">G12</option>
+                    <option value="Liderança G12">Liderança G12</option>
                     <option value="144">144</option>
                     <option value="1728">1728</option>
                     <option value="20736">20736</option>
@@ -600,7 +601,7 @@
                     <option value="">Todas as Hierarquias</option>
                     <option value="apenas-lideres">Apenas Líderes</option>
                     <option value="Discípula">Apenas Discípulas (Não Líderes)</option>
-                    <option value="G12">Liderança G12</option>
+                    <option value="Liderança G12">Liderança G12</option>
                     <option value="144">Liderança 144</option>
                     <option value="1728">Liderança 1728</option>
                     <option value="20736">Liderança 20736</option>
@@ -836,6 +837,46 @@
       "Abrantes","Areia Branca","Barra do Jacuípe","Barra do Pojuca","Burissatuba","Centro","Gleba A","Gleba B","Gleba C","Gleba E","Gravatá","Guarajuba","Itacimirim","Jauá","Monte Gordo","Novo Horizonte","Phoc I","Phoc II","Phoc III","Vila de Abrantes"
     ];
 
+    // ================= UNIFICAÇÃO DE HIERARQUIA & ORDENAÇÃO =================
+    function unificarHierarquia(valor) {
+      const raw = String(valor || '').trim();
+      const norm = normalizarNome(raw);
+      if (!raw) return '';
+      if (norm === 'g12' || norm === 'lideranca g12' || norm.includes('g12')) {
+        return 'Liderança G12';
+      }
+      if (norm === '144' || norm.includes('144')) return '144';
+      if (norm === '1728' || norm.includes('1728')) return '1728';
+      if (norm === '20736' || norm.includes('20736')) return '20736';
+      if (norm === 'celula') return 'Célula';
+      if (norm === 'discipula') return 'Discípula';
+      return raw;
+    }
+
+    function ordemHierarquiaPeso(valor) {
+      const h = unificarHierarquia(valor);
+      if (h === 'Liderança G12') return 1;
+      if (h === '144') return 2;
+      if (h === '1728') return 3;
+      if (h === '20736') return 4;
+      return 5;
+    }
+
+    function ordenarCelulasHierarquiaEAlfabetica(lista) {
+      return [...lista].sort((a, b) => {
+        const pa = ordemHierarquiaPeso(a.geracao);
+        const pb = ordemHierarquiaPeso(b.geracao);
+        if (pa !== pb) return pa - pb;
+        return String(a.celular_que_lidera || '').localeCompare(String(b.celular_que_lidera || ''), 'pt-BR', { sensitivity: 'base' });
+      });
+    }
+
+    function ordenarCelulasAlfabetica(lista) {
+      return [...lista].sort((a, b) =>
+        String(a.celular_que_lidera || '').localeCompare(String(b.celular_que_lidera || ''), 'pt-BR', { sensitivity: 'base' })
+      );
+    }
+
     function obterBairrosPorMunicipio(mun) {
       if (mun === 'Salvador') return BAIRROS_SALVADOR;
       if (mun === 'Lauro de Freitas') return BAIRROS_LAURO;
@@ -864,10 +905,24 @@
       box.style.display = sel.value === 'Outros' ? 'flex' : 'none';
     }
 
+    function toggleBairroOutros(prefixo = 'f', sincronizarLivre = false) {
+      const selBairro = document.getElementById(`${prefixo}-bairro`);
+      const boxBairroManual = document.getElementById(`box-bairro-manual-${prefixo}`);
+      if (selBairro && boxBairroManual) {
+        boxBairroManual.style.display = selBairro.value === 'Outros' ? 'flex' : 'none';
+      }
+      if (sincronizarLivre && prefixo === 'c') {
+        const montado = montarEnderecoCompleto('c');
+        const campoLivre = document.getElementById('c-local');
+        if (campoLivre && montado) campoLivre.value = montado;
+      }
+    }
+
     function atualizarBairrosPorMunicipio(prefixo = 'f', sincronizarLivre = false) {
       const mun = document.getElementById(`${prefixo}-municipio`)?.value || '';
       const boxSelect = document.getElementById(`box-bairro-select-${prefixo}`);
       const boxOutros = document.getElementById(`box-bairro-outros-${prefixo}`);
+      const boxBairroManual = document.getElementById(`box-bairro-manual-${prefixo}`);
       const selectBairro = document.getElementById(`${prefixo}-bairro`);
       const inpMunOutros = document.getElementById(`${prefixo}-municipio-outros`);
       const inpBairroOutros = document.getElementById(`${prefixo}-bairro-outros`);
@@ -876,6 +931,7 @@
 
       if (mun === 'Outros') {
         boxSelect.style.display = 'none';
+        if (boxBairroManual) boxBairroManual.style.display = 'none';
         boxOutros.style.display = 'grid';
         if (inpMunOutros) inpMunOutros.required = false;
         if (inpBairroOutros) inpBairroOutros.required = false;
@@ -889,9 +945,15 @@
           selectBairro.required = false;
           const lista = obterBairrosPorMunicipio(mun);
           const valorAtual = selectBairro.value;
-          selectBairro.innerHTML = '<option value="">Selecione o bairro...</option>' + lista.map(b => `<option value="${b}">${b}</option>`).join('');
-          if (valorAtual && lista.includes(valorAtual)) selectBairro.value = valorAtual;
+          selectBairro.innerHTML =
+            '<option value="">Selecione o bairro...</option>' +
+            lista.map(b => `<option value="${b}">${b}</option>`).join('') +
+            '<option value="Outros">Outros (digitar bairro)</option>';
+          if (valorAtual && (lista.includes(valorAtual) || valorAtual === 'Outros')) {
+            selectBairro.value = valorAtual;
+          }
         }
+        toggleBairroOutros(prefixo, false);
       }
 
       if (sincronizarLivre && prefixo === 'c') {
@@ -909,7 +971,10 @@
         const b = document.getElementById(`${prefixo}-bairro-outros`)?.value.trim() || '';
         return b && m ? `${b},${m}` : (b || m || '');
       }
-      const bairro = document.getElementById(`${prefixo}-bairro`)?.value || '';
+      const selBairro = document.getElementById(`${prefixo}-bairro`)?.value || '';
+      const bairro = selBairro === 'Outros'
+        ? (document.getElementById(`${prefixo}-bairro-manual`)?.value.trim() || '')
+        : selBairro;
       return bairro && mun ? `${bairro},${mun}` : (bairro || mun || '');
     }
 
@@ -919,24 +984,33 @@
       const selMun = document.getElementById(`${prefixo}-municipio`);
       if (!selMun) return;
 
+      const aplicarBairro = (municipio, bairro) => {
+        selMun.value = municipio;
+        atualizarBairrosPorMunicipio(prefixo);
+        const selB = document.getElementById(`${prefixo}-bairro`);
+        const inpBManual = document.getElementById(`${prefixo}-bairro-manual`);
+        const lista = obterBairrosPorMunicipio(municipio);
+        if (selB) {
+          if (lista.includes(bairro)) {
+            selB.value = bairro;
+            toggleBairroOutros(prefixo, false);
+          } else if (bairro) {
+            selB.value = 'Outros';
+            if (inpBManual) inpBManual.value = bairro;
+            toggleBairroOutros(prefixo, false);
+          }
+        }
+      };
+
       if (partes.length >= 2) {
         const bairro = partes[0];
         const mun = partes.slice(1).join(', ');
         if (mun.toLowerCase().includes('salvador')) {
-          selMun.value = 'Salvador';
-          atualizarBairrosPorMunicipio(prefixo);
-          const selB = document.getElementById(`${prefixo}-bairro`);
-          if (selB) selB.value = bairro;
+          aplicarBairro('Salvador', bairro);
         } else if (mun.toLowerCase().includes('lauro')) {
-          selMun.value = 'Lauro de Freitas';
-          atualizarBairrosPorMunicipio(prefixo);
-          const selB = document.getElementById(`${prefixo}-bairro`);
-          if (selB) selB.value = bairro;
+          aplicarBairro('Lauro de Freitas', bairro);
         } else if (mun.toLowerCase().includes('camacari') || mun.toLowerCase().includes('camaçari')) {
-          selMun.value = 'Camaçari';
-          atualizarBairrosPorMunicipio(prefixo);
-          const selB = document.getElementById(`${prefixo}-bairro`);
-          if (selB) selB.value = bairro;
+          aplicarBairro('Camaçari', bairro);
         } else {
           selMun.value = 'Outros';
           atualizarBairrosPorMunicipio(prefixo);
@@ -971,15 +1045,13 @@
 
       db.lideres.forEach(l => {
         if (l.ativa === false || isRegistroMacroOrganizacao(l)) return;
-        const ger = String(l.geracao || '').toUpperCase();
-        if (ger.includes('G12') && l.nome && String(l.nome).trim()) {
+        if (unificarHierarquia(l.geracao) === 'Liderança G12' && l.nome && String(l.nome).trim()) {
           nomes.add(String(l.nome).trim());
         }
       });
 
       db.discipulas.forEach(d => {
-        const hier = String(d.nivel_lideranca || '').toUpperCase();
-        if (hier.includes('G12') && d.nome && String(d.nome).trim()) {
+        if (unificarHierarquia(d.nivel_lideranca) === 'Liderança G12' && d.nome && String(d.nome).trim()) {
           nomes.add(String(d.nome).trim());
         }
       });
@@ -992,8 +1064,8 @@
     }
 
     function calcularProximaGeracaoHierarquica(geracaoOuHierarquia) {
-      const norm = String(geracaoOuHierarquia || '').trim().toUpperCase();
-      if (norm.includes('G12')) return '144';
+      const norm = unificarHierarquia(geracaoOuHierarquia);
+      if (norm === 'Liderança G12') return '144';
       if (norm === '144') return '1728';
       if (norm === '1728') return '20736';
       return '144';
@@ -1009,7 +1081,7 @@
       const celPai = db.lideres.find(c => mesmoId(c.id, parentId));
       const paiEhG12OuMacro = Boolean(
         celPai &&
-        (isRegistroMacroOrganizacao(celPai) || String(celPai.geracao || '').toUpperCase().includes('G12'))
+        (isRegistroMacroOrganizacao(celPai) || unificarHierarquia(celPai.geracao) === 'Liderança G12')
       );
 
       if (ehLiderG12 || paiEhG12OuMacro) {
@@ -1054,8 +1126,8 @@
       const cel = db.lideres.find(c => mesmoId(c.id, celId));
       if (!cel) return;
 
-      const gerCel = String(cel.geracao || '').toUpperCase();
-      if (gerCel.includes('G12') || obterLideresG12Disponiveis().some(n => normalizarNome(n) === normalizarNome(cel.nome))) {
+      const gerCel = unificarHierarquia(cel.geracao);
+      if (gerCel === 'Liderança G12' || obterLideresG12Disponiveis().some(n => normalizarNome(n) === normalizarNome(cel.nome))) {
         selHier.value = '144';
       } else if (gerCel === '144') {
         selHier.value = '1728';
@@ -1064,101 +1136,58 @@
       }
     }
 
-    // ================= MÚLTIPLOS DIAS E HORÁRIOS DA CÉLULA =================
-    function parseMultiplosDiasHorarios(texto) {
-      if (!texto) return { principal: { dia: '', hora: '', datetimeVal: '' }, extras: [] };
+    // ================= DIA, HORÁRIO E DATA DE ABERTURA DA CÉLULA =================
+    function parseDiaHoraEDataAbertura(texto) {
+      if (!texto) return { dia: '', hora: '', dataAbertura: '' };
       const str = String(texto).trim();
 
-      let datetimeVal = '';
-      const matchIso = str.match(/(\d{4}-\d{2}-\d{2})[T\s](\d{2}:\d{2})/);
+      let dataAbertura = '';
+      const matchIso = str.match(/(\d{4}-\d{2}-\d{2})/);
       if (matchIso) {
-        datetimeVal = `${matchIso[1]}T${matchIso[2]}`;
+        dataAbertura = matchIso[1];
       } else {
-        const matchBr = str.match(/(\d{2})\/(\d{2})\/(\d{4})(?:\s*(?:às|as|-|@)?\s*(\d{2}:\d{2}))?/i);
+        const matchBr = str.match(/(\d{2})\/(\d{2})\/(\d{4})/);
         if (matchBr) {
-          datetimeVal = `${matchBr[3]}-${matchBr[2]}-${matchBr[1]}T${matchBr[4] || '19:00'}`;
+          dataAbertura = `${matchBr[3]}-${matchBr[2]}-${matchBr[1]}`;
         }
       }
 
-      const blocos = str.split(/\s*(?:\||;|\/|\s+e\s+)\s*/i).map(b => b.trim()).filter(Boolean);
-      const parseBloco = (bloco) => {
-        const matchHora = bloco.match(/(\d{2})[:h](\d{2})/i);
-        const hora = matchHora ? `${matchHora[1]}:${matchHora[2]}` : '';
-        const partes = bloco.split(/\s+(?:às|as|-|@)\s+/i);
-        let dia = partes.length >= 2 ? partes[0].trim() : bloco.replace(/\s*(?:às|as|-|@)?\s*\d{2}[:h]\d{2}.*$/i, '').trim();
-        const diaMatch = DIAS_SEMANA.find(d => normalizarNome(d) === normalizarNome(dia));
-        if (diaMatch) dia = diaMatch;
-        return { dia, hora };
-      };
+      const matchHora = str.match(/(\d{2})[:h](\d{2})/i);
+      const hora = matchHora ? `${matchHora[1]}:${matchHora[2]}` : '';
 
-      const primeiro = blocos[0] ? parseBloco(blocos[0]) : { dia: '', hora: '' };
-      const extras = blocos.slice(1).map(parseBloco);
+      let dia = '';
+      const diaMatch = DIAS_SEMANA.find(d => normalizarNome(str).includes(normalizarNome(d)));
+      if (diaMatch) dia = diaMatch;
 
-      return {
-        principal: { dia: primeiro.dia, hora: primeiro.hora, datetimeVal },
-        extras
-      };
+      return { dia, hora, dataAbertura };
     }
 
-    function formatarDatetimeLocalParaTexto(val) {
-      if (!val) return '';
-      const [dataPart, horaPart] = String(val).split('T');
-      if (!dataPart) return '';
-      const [ano, mes, dia] = dataPart.split('-');
-      if (!ano || !mes || !dia) return val;
-      return horaPart ? `${dia}/${mes}/${ano} às ${horaPart.slice(0, 5)}` : `${dia}/${mes}/${ano}`;
-    }
-
-    function criarLinhaHorarioExtra(dia = '', hora = '') {
-      const container = document.getElementById('lista-horarios-extras');
-      if (!container) return;
-
-      const row = document.createElement('div');
-      row.className = 'horario-extra-row';
-      row.innerHTML = `
-        <select class="c-extra-dia">
-          <option value="">Selecione o dia...</option>
-          ${DIAS_SEMANA.map(d => `<option value="${d}" ${dia.toLowerCase() === d.toLowerCase() ? 'selected' : ''}>${d}</option>`).join('')}
-        </select>
-        <select class="c-extra-hora">
-          <option value="">Selecione o horário...</option>
-          ${HORARIOS_CELULA.map(h => `<option value="${h}" ${hora === h ? 'selected' : ''}>${h}</option>`).join('')}
-        </select>
-        <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button>
-      `;
-      container.appendChild(row);
+    function formatarDataBr(isoDate) {
+      if (!isoDate) return '';
+      const [ano, mes, dia] = String(isoDate).slice(0, 10).split('-');
+      if (!ano || !mes || !dia) return isoDate;
+      return `${dia}/${mes}/${ano}`;
     }
 
     function montarDiaHorarioCelula() {
-      const itens = [];
+      const partes = [];
       const diaPrincipal = document.getElementById('c-dia')?.value.trim() || '';
       const horaPrincipal = document.getElementById('c-hora')?.value.trim() || '';
-      const calVal = document.getElementById('c-horario')?.value.trim() || '';
-      const calTexto = formatarDatetimeLocalParaTexto(calVal);
+      const dataAbertura = document.getElementById('c-data-abertura')?.value.trim() || '';
 
       if (diaPrincipal && horaPrincipal) {
-        itens.push(`${diaPrincipal} às ${horaPrincipal}`);
-      } else if (calTexto) {
-        itens.push(calTexto);
+        partes.push(`${diaPrincipal} às ${horaPrincipal}`);
       } else if (diaPrincipal) {
-        itens.push(diaPrincipal);
+        partes.push(diaPrincipal);
       } else if (horaPrincipal) {
-        itens.push(horaPrincipal);
+        partes.push(horaPrincipal);
       }
 
-      document.querySelectorAll('#lista-horarios-extras .horario-extra-row').forEach(row => {
-        const dExtra = row.querySelector('.c-extra-dia')?.value.trim() || '';
-        const hExtra = row.querySelector('.c-extra-hora')?.value.trim() || '';
-        if (dExtra && hExtra) {
-          itens.push(`${dExtra} às ${hExtra}`);
-        } else if (dExtra) {
-          itens.push(dExtra);
-        } else if (hExtra) {
-          itens.push(hExtra);
-        }
-      });
+      if (dataAbertura) {
+        partes.push(`Abertura: ${formatarDataBr(dataAbertura)}`);
+      }
 
-      return Array.from(new Set(itens)).join(' | ');
+      return partes.join(' | ');
     }
 
     function gerarNovoId() {
@@ -1401,7 +1430,9 @@
       const rootMacro = getCelulaMacroRoot();
       const nomeMacroNorm = rootMacro ? normalizarNome(rootMacro.nome) : '';
 
-      const celulasReaisAtivas = getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c));
+      const celulasReaisAtivas = ordenarCelulasHierarquiaEAlfabetica(
+        getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c))
+      );
       const numCelulas = celulasReaisAtivas.length;
 
       const discipulasUnicas = getDiscipulasUnicasVisiveis().filter(d => normalizarNome(d.nome) !== nomeMacroNorm);
@@ -1419,7 +1450,7 @@
             nome: c.nome,
             telefone: discMatch?.telefone || '—',
             celula: c.celular_que_lidera || '—',
-            hierarquia: c.geracao || discMatch?.nivel_lideranca || 'Líder',
+            hierarquia: unificarHierarquia(c.geracao || discMatch?.nivel_lideranca || 'Líder'),
             foto_url: discMatch?.foto_url || c.foto_celula_url || ''
           });
         }
@@ -1434,7 +1465,7 @@
             nome: d.nome,
             telefone: d.telefone || '—',
             celula: cel ? cel.celular_que_lidera : '—',
-            hierarquia: d.nivel_lideranca || 'Líder',
+            hierarquia: unificarHierarquia(d.nivel_lideranca || 'Líder'),
             foto_url: d.foto_url || ''
           });
         }
@@ -1466,19 +1497,28 @@
       };
     }
 
-    function encontrarDiscipulasDuplicadas() {
-      const mapa = new Map();
-      const duplicadas = [];
+    function encontrarDiscipulasDuplicadasDetalhado() {
+      const contagem = new Map();
+      const nomeExibicao = new Map();
+
       getDiscipulasVisiveis().forEach(d => {
         const chave = normalizarNome(d.nome);
         if (!chave) return;
-        if (mapa.has(chave)) {
-          duplicadas.push({ original: mapa.get(chave), copia: d });
-        } else {
-          mapa.set(chave, d);
+        contagem.set(chave, (contagem.get(chave) || 0) + 1);
+        if (!nomeExibicao.has(chave)) nomeExibicao.set(chave, String(d.nome).trim());
+      });
+
+      const repetidos = [];
+      const chavesSet = new Set();
+
+      contagem.forEach((qtd, chave) => {
+        if (qtd > 1) {
+          chavesSet.add(chave);
+          repetidos.push({ chave, nome: nomeExibicao.get(chave), qtd });
         }
       });
-      return duplicadas;
+
+      return { repetidos, chavesSet };
     }
 
     // =========================================================================
@@ -1597,7 +1637,7 @@
     function aplicarPermissoesUsuario() {
       document.getElementById('topbar-nome').textContent = usuarioLogado.nome || 'Líder';
       document.getElementById('topbar-avatar').textContent = iniciais(usuarioLogado.nome);
-      document.getElementById('topbar-cargo').textContent = isMacroAdmin() ? 'Líder da Macro' : (usuarioLogado.perfil_nome || 'Liderança');
+      document.getElementById('topbar-cargo').textContent = isMacroAdmin() ? 'Líder da Macro' : (unificarHierarquia(usuarioLogado.perfil_nome) || 'Liderança');
 
       const menuAcessos = document.getElementById('menu-acessos-admin');
       const btnNovaCelula = document.getElementById('btn-nova-celula');
@@ -1743,7 +1783,7 @@
           <div>
             <div class="label">Total de Líderes</div>
             <div class="value">${m.totalLideres}</div>
-            <div class="sub-desc">Líderes de célula / G12 / 144</div>
+            <div class="sub-desc">Liderança G12 / 144 / 1728</div>
             <div class="icon">👑</div>
           </div>
           <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="abrirModalListaCard('lideres')">Ver Mais</button>
@@ -1821,7 +1861,7 @@
         return `<div class="table-wrap"><table><thead><tr><th>Foto</th><th>Nome</th><th>Contato</th><th>Célula</th><th>Hierarquia</th></tr></thead><tbody>
           ${arr.map(disc => {
             const lider = db.lideres.find(l => mesmoId(l.id, disc.lider_id));
-            return `<tr><td>${renderAvatarDisc(disc.foto_url, disc.nome)}</td><td><strong>${disc.nome}</strong></td><td>${disc.telefone || '—'}</td><td>${lider ? lider.celular_que_lidera : '—'}</td><td><span class="badge badge-rosa">${disc.nivel_lideranca || 'Discípula'}</span></td></tr>`;
+            return `<tr><td>${renderAvatarDisc(disc.foto_url, disc.nome)}</td><td><strong>${disc.nome}</strong></td><td>${disc.telefone || '—'}</td><td>${lider ? lider.celular_que_lidera : '—'}</td><td><span class="badge badge-rosa">${unificarHierarquia(disc.nivel_lideranca || 'Discípula')}</span></td></tr>`;
           }).join('')}
         </tbody></table></div>`;
       };
@@ -1829,8 +1869,8 @@
       if (tipo === 'celulas') {
         titulo = `🏠 Células Ativas (${m.celulasReaisAtivas.length})`;
         htmlLista = m.celulasReaisAtivas.length ? `
-          <div class="table-wrap"><table><thead><tr><th>Célula</th><th>Líder</th><th>Geração</th><th>Dia e Horário</th><th>Local</th></tr></thead><tbody>
-            ${m.celulasReaisAtivas.map(c => `<tr><td><strong>${c.celular_que_lidera || 'Célula'}</strong></td><td>${c.nome || '—'}</td><td><span class="badge badge-dourado">${c.geracao || '—'}</span></td><td>${c.dia_horario || 'A definir'}</td><td>${c.local || 'Não informado'}</td></tr>`).join('')}
+          <div class="table-wrap"><table><thead><tr><th>Célula</th><th>Líder</th><th>Hierarquia</th><th>Dia/Horário &amp; Abertura</th><th>Local</th></tr></thead><tbody>
+            ${m.celulasReaisAtivas.map(c => `<tr><td><strong>${c.celular_que_lidera || 'Célula'}</strong></td><td>${c.nome || '—'}</td><td><span class="badge badge-dourado">${unificarHierarquia(c.geracao || '—')}</span></td><td>${c.dia_horario || 'A definir'}</td><td>${c.local || 'Não informado'}</td></tr>`).join('')}
           </tbody></table></div>` : '<div class="empty-state"><p>Nenhuma célula ativa encontrada.</p></div>';
       } else if (tipo === 'discipulas') {
         titulo = `🌸 Total de Discípulas Cadastradas (${m.discipulasUnicas.length})`;
@@ -1839,7 +1879,7 @@
         titulo = `👑 Total de Líderes (${m.listaLideresDetalhes.length})`;
         htmlLista = m.listaLideresDetalhes.length ? `
           <div class="table-wrap"><table><thead><tr><th>Foto</th><th>Nome</th><th>Contato</th><th>Célula</th><th>Hierarquia</th></tr></thead><tbody>
-            ${m.listaLideresDetalhes.map(l => `<tr><td>${renderAvatarDisc(l.foto_url, l.nome)}</td><td><strong>${l.nome}</strong></td><td>${l.telefone}</td><td>${l.celula}</td><td><span class="badge badge-dourado">${l.hierarquia}</span></td></tr>`).join('')}
+            ${m.listaLideresDetalhes.map(l => `<tr><td>${renderAvatarDisc(l.foto_url, l.nome)}</td><td><strong>${l.nome}</strong></td><td>${l.telefone}</td><td>${l.celula}</td><td><span class="badge badge-dourado">${unificarHierarquia(l.hierarquia)}</span></td></tr>`).join('')}
           </tbody></table></div>` : '<div class="empty-state"><p>Nenhuma líder encontrada.</p></div>';
       } else if (tipo === 'nao-lideres') {
         titulo = `👥 Discípulas (Não Líderes) (${m.listaDiscipulasNaoLideres.length})`;
@@ -1883,7 +1923,7 @@
     }
 
     function abrirModalArvore() {
-      abrirModal('Árvore Geracional (Macrocélula Aleluia ➔ G12 ➔ 144 ➔ 1728 ➔ 20736)', `<div class="tree-container">${renderArvoreHTML()}</div>`, `<button type="button" class="btn btn-outline" onclick="fecharModal()">Fechar</button>`);
+      abrirModal('Árvore Geracional (Macrocélula Aleluia ➔ Liderança G12 ➔ 144 ➔ 1728 ➔ 20736)', `<div class="tree-container">${renderArvoreHTML()}</div>`, `<button type="button" class="btn btn-outline" onclick="fecharModal()">Fechar</button>`);
     }
 
     function toggleSubCelulas(id) {
@@ -1913,7 +1953,7 @@
     }
 
     function renderArvoreHTML() {
-      const lideresAtivas = db.lideres.filter(l => l.ativa !== false);
+      const lideresAtivas = ordenarCelulasHierarquiaEAlfabetica(db.lideres.filter(l => l.ativa !== false));
       const root = getCelulaMacroRoot();
       if (!root) return '<p style="text-align:center;color:#999;">Nenhuma organização ativa.</p>';
 
@@ -1921,13 +1961,13 @@
       const nomeRootNorm = normalizarNome(root.nome);
       const celAleluia = getCelulaAleluiaReal();
 
-      const g12CelulasAbertas = lideresAtivas.filter(l => {
+      const g12CelulasAbertas = ordenarCelulasAlfabetica(lideresAtivas.filter(l => {
         if (isRegistroMacroOrganizacao(l)) return false;
         if (celAleluia && mesmoId(l.id, celAleluia.id)) return true;
         if (isRegistroAleluia(l) && !mesmoId(l.id, root.id)) return true;
         if (normalizarNome(l.nome) === nomeRootNorm) return false;
-        return mesmoId(l.parent_id, root.id) || (l.geracao || '').toUpperCase().includes('G12');
-      });
+        return mesmoId(l.parent_id, root.id) || unificarHierarquia(l.geracao) === 'Liderança G12';
+      }));
 
       const buscarCelulasDaPessoa = (pessoaNome, excluirCelulaId = null) => {
         const chavePessoa = normalizarNome(pessoaNome);
@@ -1961,7 +2001,7 @@
             const celulasDiscHtml = celulasDaDisc.map(cDisc => renderCelulaRamificada(cDisc, idsJaRenderizados)).join('');
             return `
               <div style="margin-top:4px;">
-                <div>• <strong>${d.nome}</strong> <span class="badge badge-rosa" style="font-size:0.65rem;">${d.nivel_lideranca || '144'}</span></div>
+                <div>• <strong>${d.nome}</strong> <span class="badge badge-rosa" style="font-size:0.65rem;">${unificarHierarquia(d.nivel_lideranca || '144')}</span></div>
                 ${celulasDiscHtml}
               </div>
             `;
@@ -1977,7 +2017,7 @@
                   <strong>${cel.celular_que_lidera || 'Célula'}</strong> • Líder: <strong>${cel.nome || '—'}</strong>
                 </div>
               </div>
-              <span class="badge badge-dourado">${cel.geracao || '144'}</span>
+              <span class="badge badge-dourado">${unificarHierarquia(cel.geracao || '144')}</span>
             </div>
             ${filhosHtml ? `<div style="margin-top:6px;padding-left:10px;border-left:2px solid var(--rosa-medio);">${filhosHtml}</div>` : ''}
           </div>
@@ -2002,7 +2042,7 @@
             const celulasHtml = celulasDisc.map(cDisc => renderCelulaRamificada(cDisc, idsVisitados)).join('');
             return `
               <div class="sub-celula-item">
-                <div><strong>${d.nome}</strong> <span class="badge badge-rosa">${d.nivel_lideranca || '144'}</span></div>
+                <div><strong>${d.nome}</strong> <span class="badge badge-rosa">${unificarHierarquia(d.nivel_lideranca || '144')}</span></div>
                 ${celulasHtml}
               </div>
             `;
@@ -2019,7 +2059,7 @@
               </div>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="badge badge-dourado">${celG12.geracao || 'G12'}</span>
+              <span class="badge badge-dourado">${unificarHierarquia(celG12.geracao || 'Liderança G12')}</span>
               <button type="button" class="btn btn-outline btn-sm" id="btn-ver-mais-${celG12.id}" onclick="toggleSubCelulas('${celG12.id}')">▼ Ver Integrantes / Ramificações</button>
             </div>
             <div class="sub-celulas-container" id="sub-celulas-${celG12.id}">
@@ -2051,24 +2091,33 @@
 
       const branchesHtml = g12CelulasAbertas.length
         ? `<div class="tree-branch-grid">${g12CelulasAbertas.map(renderCardG12).join('')}</div>`
-        : '<div class="empty-state"><p>Nenhuma célula G12 / Aleluia cadastrada ainda.</p></div>';
+        : '<div class="empty-state"><p>Nenhuma célula Liderança G12 / Aleluia cadastrada ainda.</p></div>';
 
       return rootHtml + branchesHtml;
     }
 
     // =========================================================================
-    // 7. CÉLULAS & LIDERANÇA
+    // 7. CÉLULAS & LIDERANÇA (HIERARQUIA + ORDEM ALFABÉTICA)
     // =========================================================================
     function renderPastasCelulas() {
       const container = document.getElementById('grid-pastas-celulas');
-      const celulas = getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c));
+      const celulas = ordenarCelulasHierarquiaEAlfabetica(
+        getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c))
+      );
 
       if (!celulas.length) {
         container.innerHTML = '<div class="empty-state"><p>Nenhuma célula ativa encontrada para o seu escopo.</p></div>';
         return;
       }
 
-      container.innerHTML = celulas.map(cel => {
+      const grupos = [
+        { chave: 'Liderança G12', titulo: '👑 Todas Liderança G12 (Ordem Alfabética)' },
+        { chave: '144', titulo: '🌟 Todas 144 (Ordem Alfabética)' },
+        { chave: '1728', titulo: '✨ Todas 1728 (Ordem Alfabética)' },
+        { chave: 'OUTRAS', titulo: '🏠 Outras / Demais Níveis (Ordem Alfabética)' }
+      ];
+
+      const renderCard = (cel) => {
         const qtdMembros = db.discipulas.filter(d => mesmoId(d.lider_id, cel.id)).length;
         const podeGerir = podeGerenciarCelula(cel.id);
         const iconeHtml = (cel.foto_celula_url && String(cel.foto_celula_url).trim() !== '')
@@ -2086,8 +2135,8 @@
               </div>
             </div>
             <div class="folder-details">
-              <div><strong>Geração:</strong> ${cel.geracao || '—'}</div>
-              <div><strong>Dias e Horários:</strong> ${cel.dia_horario || 'A definir'}</div>
+              <div><strong>Hierarquia:</strong> ${unificarHierarquia(cel.geracao || '—')}</div>
+              <div><strong>Dia/Horário &amp; Abertura:</strong> ${cel.dia_horario || 'A definir'}</div>
               <div><strong>Local:</strong> ${cel.local || 'Não informado'}</div>
             </div>
             <div class="folder-meta">
@@ -2097,6 +2146,26 @@
                 ${podeGerir ? `<button type="button" class="btn btn-rosa btn-sm" onclick="abrirModalLider('${cel.id}')">Editar</button>` : ''}
               </div>
             </div>
+          </div>
+        `;
+      };
+
+      container.innerHTML = grupos.map(g => {
+        const doGrupo = ordenarCelulasAlfabetica(celulas.filter(c => {
+          const h = unificarHierarquia(c.geracao);
+          if (g.chave === 'OUTRAS') {
+            return h !== 'Liderança G12' && h !== '144' && h !== '1728';
+          }
+          return h === g.chave;
+        }));
+        if (!doGrupo.length) return '';
+        return `
+          <div class="grupo-hierarquia-header">
+            <span>${g.titulo}</span>
+            <span>${doGrupo.length} célula(s)</span>
+          </div>
+          <div class="folders-grid">
+            ${doGrupo.map(renderCard).join('')}
           </div>
         `;
       }).join('');
@@ -2113,10 +2182,12 @@
       const lideresG12 = obterLideresG12Disponiveis(nomeAtualLider);
       const estaNaListaG12 = nomeAtualLider && lideresG12.includes(nomeAtualLider);
 
-      const paisDisponiveis = db.lideres.filter(l => l.ativa !== false && (!existente || !mesmoId(l.id, existente.id)));
+      const paisDisponiveis = ordenarCelulasHierarquiaEAlfabetica(
+        db.lideres.filter(l => l.ativa !== false && (!existente || !mesmoId(l.id, existente.id)))
+      );
       const parentAtual = existente ? normalizarId(existente.parent_id) : normalizarId(getCelulaMacroRoot()?.id || '');
-      const parsedDH = parseMultiplosDiasHorarios(existente?.dia_horario || '');
-      const geracaoPadrao = existente?.geracao || calcularProximaGeracaoHierarquica('G12');
+      const parsedDH = parseDiaHoraEDataAbertura(existente?.dia_horario || '');
+      const geracaoPadrao = unificarHierarquia(existente?.geracao || calcularProximaGeracaoHierarquica('Liderança G12'));
 
       const bodyHtml = `
         <form id="form-lider" onsubmit="salvarLider(event, ${existente ? `'${existente.id}'` : 'null'})">
@@ -2126,9 +2197,9 @@
               <input type="text" id="c-nome-celula" value="${existente?.celular_que_lidera || ''}" required />
             </div>
             <div class="form-field">
-              <label for="c-nome-lider-select">Nome da Líder (G12) *</label>
+              <label for="c-nome-lider-select">Nome da Líder (Liderança G12) *</label>
               <select id="c-nome-lider-select" onchange="toggleNomeLiderManual()" required>
-                <option value="">Selecione uma líder do G12...</option>
+                <option value="">Selecione uma líder...</option>
                 ${lideresG12.map(n => `<option value="${n}" ${estaNaListaG12 && nomeAtualLider === n ? 'selected' : ''}>${n}</option>`).join('')}
                 <option value="__MANUAL__" ${nomeAtualLider && !estaNaListaG12 ? 'selected' : ''}>+ Digitar outro nome manualmente</option>
               </select>
@@ -2140,8 +2211,8 @@
             <div class="form-field">
               <label for="c-geracao">Geração / Nível (Hierarquia)</label>
               <select id="c-geracao" onchange="this.dataset.editadoManualmente='1'">
-                <option value="G12" ${geracaoPadrao === 'G12' ? 'selected' : ''}>G12</option>
-                <option value="144" ${geracaoPadrao === '144' ? 'selected' : ''}>144 (Discípulas do G12)</option>
+                <option value="Liderança G12" ${geracaoPadrao === 'Liderança G12' ? 'selected' : ''}>Liderança G12</option>
+                <option value="144" ${geracaoPadrao === '144' ? 'selected' : ''}>144 (Discípulas da Liderança G12)</option>
                 <option value="1728" ${geracaoPadrao === '1728' ? 'selected' : ''}>1728</option>
                 <option value="20736" ${geracaoPadrao === '20736' ? 'selected' : ''}>20736</option>
                 <option value="Célula" ${geracaoPadrao === 'Célula' ? 'selected' : ''}>Célula</option>
@@ -2156,33 +2227,25 @@
             </div>
           </div>
 
-          <div class="form-row" style="margin-bottom:10px;">
+          <div class="form-row" style="margin-bottom:12px;">
             <div class="form-field">
               <label for="c-dia">Dia Principal da Célula</label>
               <select id="c-dia">
                 <option value="">Selecione o dia...</option>
-                ${DIAS_SEMANA.map(d => `<option value="${d}" ${parsedDH.principal.dia.toLowerCase() === d.toLowerCase() ? 'selected' : ''}>${d}</option>`).join('')}
+                ${DIAS_SEMANA.map(d => `<option value="${d}" ${parsedDH.dia.toLowerCase() === d.toLowerCase() ? 'selected' : ''}>${d}</option>`).join('')}
               </select>
             </div>
             <div class="form-field">
               <label for="c-hora">Horário Principal</label>
               <select id="c-hora">
                 <option value="">Selecione o horário...</option>
-                ${HORARIOS_CELULA.map(h => `<option value="${h}" ${parsedDH.principal.hora === h ? 'selected' : ''}>${h}</option>`).join('')}
+                ${HORARIOS_CELULA.map(h => `<option value="${h}" ${parsedDH.hora === h ? 'selected' : ''}>${h}</option>`).join('')}
               </select>
             </div>
             <div class="form-field">
-              <label for="c-horario">Data e Horário (Opcional)</label>
-              <input type="datetime-local" id="c-horario" value="${parsedDH.principal.datetimeVal}" />
+              <label for="c-data-abertura">Data de Abertura (Inauguração)</label>
+              <input type="date" id="c-data-abertura" value="${parsedDH.dataAbertura}" />
             </div>
-          </div>
-
-          <div class="horarios-extra-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong style="font-size:0.8rem;color:var(--rosa-escuro);">🗓️ Dias e Horários Adicionais da Célula</strong>
-              <button type="button" class="btn btn-rosa btn-sm" onclick="criarLinhaHorarioExtra()">+ Adicionar Dia e Horário</button>
-            </div>
-            <div id="lista-horarios-extras"></div>
           </div>
 
           <div class="form-row" style="margin-bottom:12px;">
@@ -2198,7 +2261,11 @@
             </div>
             <div class="form-field" id="box-bairro-select-c">
               <label for="c-bairro">Bairro</label>
-              <select id="c-bairro" onchange="atualizarBairrosPorMunicipio('c', true)"></select>
+              <select id="c-bairro" onchange="toggleBairroOutros('c', true)"></select>
+            </div>
+            <div class="form-field" id="box-bairro-manual-c" style="display:none;">
+              <label for="c-bairro-manual">Qual Bairro?</label>
+              <input type="text" id="c-bairro-manual" placeholder="Digite o nome do bairro" oninput="atualizarBairrosPorMunicipio('c', true)" />
             </div>
           </div>
 
@@ -2236,7 +2303,6 @@
       );
 
       toggleNomeLiderManual();
-      parsedDH.extras.forEach(ex => criarLinhaHorarioExtra(ex.dia, ex.hora));
       atualizarBairrosPorMunicipio('c', false);
       if (existente?.local) preencherMunicipioBairroDoEndereco(existente.local, 'c');
     }
@@ -2314,7 +2380,7 @@
       const payload = {
         celular_que_lidera: document.getElementById('c-nome-celula').value.trim(),
         nome: nomeLider,
-        geracao: document.getElementById('c-geracao').value,
+        geracao: unificarHierarquia(document.getElementById('c-geracao').value),
         parent_id: parentVal ? resolverValorIdSupabase(parentVal, existente) : null,
         dia_horario: diaHorarioFinal,
         local: localBase,
@@ -2332,13 +2398,6 @@
 
         const registroFinal = (res.data && res.data[0]) || { ...existente, ...payload, ...res.payloadUsado };
         Object.assign(existente, registroFinal);
-
-        if (res.colunasRemovidas.length) {
-          alert(
-            `Célula atualizada com fallback. Colunas ausentes no cache do Supabase: ${res.colunasRemovidas.join(', ')}. ` +
-            `Execute o SQL de ALTER TABLE e NOTIFY pgrst, 'reload schema'.`
-          );
-        }
       } else {
         payload.id = gerarNovoId();
         const res = await executarEscritaLideresComFallback('insert', payload);
@@ -2350,13 +2409,6 @@
 
         const registroFinal = (res.data && res.data[0]) || { ...payload, ...res.payloadUsado };
         db.lideres.push(registroFinal);
-
-        if (res.colunasRemovidas.length) {
-          alert(
-            `Célula criada com fallback. Colunas ausentes no cache do Supabase: ${res.colunasRemovidas.join(', ')}. ` +
-            `Execute o SQL de ALTER TABLE e NOTIFY pgrst, 'reload schema'.`
-          );
-        }
       }
 
       setSyncStatus('🟢 Supabase Conectado', 'online');
@@ -2369,7 +2421,7 @@
       const membros = db.discipulas.filter(d => mesmoId(d.lider_id, celulaId));
       const html = membros.length
         ? `<div class="table-wrap"><table><thead><tr><th>Foto</th><th>Nome</th><th>Telefone</th><th>Hierarquia</th></tr></thead><tbody>
-            ${membros.map(m => `<tr><td>${renderAvatarDisc(m.foto_url, m.nome)}</td><td><strong>${m.nome}</strong></td><td>${m.telefone || '—'}</td><td><span class="badge badge-rosa">${m.nivel_lideranca || '144'}</span></td></tr>`).join('')}
+            ${membros.map(m => `<tr><td>${renderAvatarDisc(m.foto_url, m.nome)}</td><td><strong>${m.nome}</strong></td><td>${m.telefone || '—'}</td><td><span class="badge badge-rosa">${unificarHierarquia(m.nivel_lideranca || '144')}</span></td></tr>`).join('')}
           </tbody></table></div>`
         : '<div class="empty-state"><p>Nenhuma discípula vinculada a esta célula.</p></div>';
 
@@ -2423,24 +2475,34 @@
     }
 
     // =========================================================================
-    // 8. DISCÍPULAS & JORNADA ESPIRITUAL
+    // 8. DISCÍPULAS & JORNADA ESPIRITUAL (DUPLICIDADE SINALIZADA)
     // =========================================================================
     function renderDiscipulas() {
       const tbody = document.getElementById('tabela-discipulas');
       const busca = normalizarNome(document.getElementById('busca-discipula')?.value || '');
       const filtroHier = document.getElementById('filtro-hierarquia-discipulas')?.value || '';
 
-      const duplicadas = encontrarDiscipulasDuplicadas();
+      const { repetidos, chavesSet } = encontrarDiscipulasDuplicadasDetalhado();
       const alertaDiv = document.getElementById('alerta-duplicidades-container');
       if (alertaDiv) {
-        alertaDiv.innerHTML = duplicadas.length
-          ? `<div class="duplicidade-banner"><span>⚠️ Foram encontrados <strong>${duplicadas.length}</strong> nome(s) repetido(s) no escopo visível.</span></div>`
-          : '';
+        if (repetidos.length) {
+          const listaNomesHtml = repetidos
+            .map(r => `<span class="badge badge-warning" style="margin-right:6px;margin-top:4px;">${r.nome} (${r.qtd}x)</span>`)
+            .join('');
+          alertaDiv.innerHTML = `
+            <div class="duplicidade-banner">
+              <div>⚠️ Foram encontrados <strong>${repetidos.length}</strong> nome(s) repetido(s) no escopo visível:</div>
+              <div style="margin-top:4px;">${listaNomesHtml}</div>
+            </div>
+          `;
+        } else {
+          alertaDiv.innerHTML = '';
+        }
       }
 
       const lista = getDiscipulasVisiveis().filter(d => {
         if (busca && !normalizarNome(d.nome).includes(busca)) return false;
-        if (filtroHier && (d.nivel_lideranca || 'Discípula') !== filtroHier) return false;
+        if (filtroHier && unificarHierarquia(d.nivel_lideranca || 'Discípula') !== filtroHier) return false;
         return true;
       });
 
@@ -2453,16 +2515,20 @@
         const cel = db.lideres.find(l => mesmoId(l.id, d.lider_id));
         const bat = isBatizadaRegistro(d);
         const podeEditar = Boolean(usuarioLogado?.pode_editar_discipulas) && podeGerenciarCelula(d.lider_id);
+        const ehRepetida = chavesSet.has(normalizarNome(d.nome));
 
         return `
-          <tr>
+          <tr class="${ehRepetida ? 'row-duplicada' : ''}">
             <td>${renderAvatarDisc(d.foto_url, d.nome)}</td>
             <td>
-              <div><strong>${d.nome}</strong></div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <strong>${d.nome}</strong>
+                ${ehRepetida ? `<span class="badge badge-warning">⚠️ Repetido</span>` : ''}
+              </div>
               <div style="font-size:0.76rem;color:var(--cinza);">${d.telefone || 'Sem telefone'}</div>
             </td>
             <td>${cel ? cel.celular_que_lidera : '—'}</td>
-            <td><span class="badge badge-rosa">${d.nivel_lideranca || '144'}</span></td>
+            <td><span class="badge badge-rosa">${unificarHierarquia(d.nivel_lideranca || '144')}</span></td>
             <td>
               <span class="badge ${d.assidua === 'Sim' ? 'badge-success' : 'badge-warning'}">${d.assidua === 'Sim' ? 'Assídua' : 'Não assídua'}</span>
               <div style="font-size:0.72rem;color:var(--cinza);margin-top:2px;">Culto: ${d.culto_regular || 'Não'}</div>
@@ -2491,14 +2557,16 @@
         tempFotoDiscipulaBase64 = existente.foto_url;
       }
 
-      const celulasOpcoes = getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c));
+      const celulasOpcoes = ordenarCelulasAlfabetica(
+        getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c))
+      );
       const celulaSelecionada = existente ? existente.lider_id : (celulasOpcoes[0]?.id || '');
       const celAtual = celulasOpcoes.find(c => mesmoId(c.id, celulaSelecionada));
 
-      let hierarquiaPadrao = existente?.nivel_lideranca || '144';
+      let hierarquiaPadrao = unificarHierarquia(existente?.nivel_lideranca || '144');
       if (!existente && celAtual) {
-        const gerCel = String(celAtual.geracao || '').toUpperCase();
-        if (gerCel.includes('G12') || obterLideresG12Disponiveis().some(n => normalizarNome(n) === normalizarNome(celAtual.nome))) {
+        const gerCel = unificarHierarquia(celAtual.geracao);
+        if (gerCel === 'Liderança G12' || obterLideresG12Disponiveis().some(n => normalizarNome(n) === normalizarNome(celAtual.nome))) {
           hierarquiaPadrao = '144';
         } else if (gerCel === '144') {
           hierarquiaPadrao = '1728';
@@ -2527,16 +2595,16 @@
 
           <div class="form-row" style="margin-bottom:12px;">
             <div class="form-field">
-              <label for="f-celula">Célula *</label>
+              <label for="f-celula">Célula (Ordem Alfabética) *</label>
               <select id="f-celula" onchange="sugerirHierarquiaDiscipulaPorCelula()" required>
-                ${celulasOpcoes.map(c => `<option value="${c.id}" ${mesmoId(c.id, celulaSelecionada) ? 'selected' : ''}>${c.celular_que_lidera} (${c.nome} • ${c.geracao || 'G12'})</option>`).join('')}
+                ${celulasOpcoes.map(c => `<option value="${c.id}" ${mesmoId(c.id, celulaSelecionada) ? 'selected' : ''}>${c.celular_que_lidera} (${c.nome} • ${unificarHierarquia(c.geracao || 'Liderança G12')})</option>`).join('')}
               </select>
             </div>
             <div class="form-field">
               <label for="f-hierarquia">Hierarquia / Geração</label>
               <select id="f-hierarquia" onchange="this.dataset.editadoManualmente='1'">
-                <option value="G12" ${hierarquiaPadrao === 'G12' ? 'selected' : ''}>G12</option>
-                <option value="144" ${hierarquiaPadrao === '144' ? 'selected' : ''}>144 (Discípula do G12)</option>
+                <option value="Liderança G12" ${hierarquiaPadrao === 'Liderança G12' ? 'selected' : ''}>Liderança G12</option>
+                <option value="144" ${hierarquiaPadrao === '144' ? 'selected' : ''}>144 (Discípula da Liderança G12)</option>
                 <option value="1728" ${hierarquiaPadrao === '1728' ? 'selected' : ''}>1728</option>
                 <option value="20736" ${hierarquiaPadrao === '20736' ? 'selected' : ''}>20736</option>
                 <option value="Discípula" ${hierarquiaPadrao === 'Discípula' ? 'selected' : ''}>Discípula</option>
@@ -2575,7 +2643,11 @@
             </div>
             <div class="form-field" id="box-bairro-select-f">
               <label for="f-bairro">Bairro</label>
-              <select id="f-bairro"></select>
+              <select id="f-bairro" onchange="toggleBairroOutros('f', false)"></select>
+            </div>
+            <div class="form-field" id="box-bairro-manual-f" style="display:none;">
+              <label for="f-bairro-manual">Qual Bairro?</label>
+              <input type="text" id="f-bairro-manual" placeholder="Digite o nome do bairro" />
             </div>
           </div>
 
@@ -2691,7 +2763,7 @@
         nome: document.getElementById('f-nome').value.trim(),
         telefone: document.getElementById('f-telefone').value.trim(),
         lider_id: resolverValorIdSupabase(celIdEscolhida, existente),
-        nivel_lideranca: document.getElementById('f-hierarquia').value,
+        nivel_lideranca: unificarHierarquia(document.getElementById('f-hierarquia').value),
         linguagem_amor: linguagemAmorFinal,
         cor_favorita: corFavoritaFinal,
         endereco: montarEnderecoCompleto('f') || (existente?.endereco || ''),
@@ -2753,7 +2825,9 @@
 
     function abrirModalDesistencia() {
       const discipulas = getDiscipulasVisiveis();
-      const celulas = getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c));
+      const celulas = ordenarCelulasAlfabetica(
+        getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c))
+      );
       const bodyHtml = `
         <form id="form-movimentacao" onsubmit="salvarMovimentacao(event)">
           <div class="form-field" style="margin-bottom:12px;">
@@ -2763,7 +2837,7 @@
             </select>
           </div>
           <div class="form-field" style="margin-bottom:12px;">
-            <label for="m-destino">Célula Destino *</label>
+            <label for="m-destino">Célula Destino (Ordem Alfabética) *</label>
             <select id="m-destino" required>
               ${celulas.map(c => `<option value="${c.id}">${c.celular_que_lidera} (${c.nome})</option>`).join('')}
             </select>
@@ -2869,7 +2943,9 @@
       const selLider = document.getElementById('filtro-lider');
       const selBairro = document.getElementById('filtro-bairro');
 
-      const celulas = getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c));
+      const celulas = ordenarCelulasAlfabetica(
+        getCelulasVisiveis().filter(c => !isRegistroMacroOrganizacao(c))
+      );
       selLider.innerHTML = '<option value="">Todas as Células</option>' +
         celulas.map(c => `<option value="${c.id}">${c.celular_que_lidera} (${c.nome})</option>`).join('');
 
@@ -2909,7 +2985,7 @@
         if (celId && !mesmoId(d.lider_id, celId)) return false;
         if (bairro && obterLocalidadeDiscipula(d) !== bairro) return false;
         if (hier === 'apenas-lideres' && !isCargoLider(d.nivel_lideranca)) return false;
-        if (hier && hier !== 'apenas-lideres' && (d.nivel_lideranca || 'Discípula') !== hier) return false;
+        if (hier && hier !== 'apenas-lideres' && unificarHierarquia(d.nivel_lideranca || 'Discípula') !== hier) return false;
         if (!estaNoPeriodo(obterDataCadastroDiscipula(d), dtIni, dtFim)) return false;
 
         if (pend === 'batizada') return isBatizadaRegistro(d);
@@ -2932,12 +3008,12 @@
         return true;
       });
 
-      const celulas = getCelulasVisiveis().filter(c => {
+      const celulas = ordenarCelulasHierarquiaEAlfabetica(getCelulasVisiveis().filter(c => {
         if (isRegistroMacroOrganizacao(c)) return false;
         if (celId && !mesmoId(c.id, celId)) return false;
         if (bairro && extrairBairroEMunicipio(c.local) !== bairro) return false;
         return true;
-      });
+      }));
 
       return { disc, celulas, pend, bairro, celId };
     }
@@ -3020,7 +3096,7 @@
       const modo = document.getElementById('filtro-modo-lista')?.value || 'resumo-apenas';
 
       if (pend === 'celulas-fechadas') {
-        const fechadas = db.lideres.filter(l => l.ativa === false && !isRegistroMacroOrganizacao(l));
+        const fechadas = ordenarCelulasAlfabetica(db.lideres.filter(l => l.ativa === false && !isRegistroMacroOrganizacao(l)));
         container.innerHTML = fechadas.length
           ? `<div class="table-wrap"><table><thead><tr><th>Célula</th><th>Líder</th><th>Local</th></tr></thead><tbody>${fechadas.map(f => `<tr><td><strong>${f.celular_que_lidera}</strong></td><td>${f.nome}</td><td>${f.local || '—'}</td></tr>`).join('')}</tbody></table></div>`
           : '<div class="empty-state"><p>Nenhuma célula fechada registrada.</p></div>';
@@ -3045,7 +3121,7 @@
         }
         container.innerHTML = Array.from(grupos.entries()).map(([loc, arr]) => `
           <div class="grupo-bairro-header"><span>📍 ${loc}</span><span>${arr.length} discípula(s)</span></div>
-          ${pend === 'qtd-discipulas-bairro' ? '' : `<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Hierarquia</th><th>CD</th></tr></thead><tbody>${arr.map(x => `<tr><td><strong>${x.nome}</strong></td><td>${x.telefone || '—'}</td><td>${x.nivel_lideranca || '144'}</td><td>${x.cd || 'Ainda não fez'}</td></tr>`).join('')}</tbody></table></div>`}
+          ${pend === 'qtd-discipulas-bairro' ? '' : `<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Hierarquia</th><th>CD</th></tr></thead><tbody>${arr.map(x => `<tr><td><strong>${x.nome}</strong></td><td>${x.telefone || '—'}</td><td>${unificarHierarquia(x.nivel_lideranca || '144')}</td><td>${x.cd || 'Ainda não fez'}</td></tr>`).join('')}</tbody></table></div>`}
         `).join('');
         return;
       }
@@ -3063,7 +3139,7 @@
         <div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Célula</th><th>Hierarquia</th><th>Batizada</th><th>CD</th></tr></thead><tbody>
           ${listaFinal.map(d => {
             const c = db.lideres.find(l => mesmoId(l.id, d.lider_id));
-            return `<tr><td><strong>${d.nome}</strong></td><td>${d.telefone || '—'}</td><td>${c ? c.celular_que_lidera : '—'}</td><td>${d.nivel_lideranca || '144'}</td><td>${isBatizadaRegistro(d) ? 'Sim' : 'Não'}</td><td>${d.cd || 'Ainda não fez'}</td></tr>`;
+            return `<tr><td><strong>${d.nome}</strong></td><td>${d.telefone || '—'}</td><td>${c ? c.celular_que_lidera : '—'}</td><td>${unificarHierarquia(d.nivel_lideranca || '144')}</td><td>${isBatizadaRegistro(d) ? 'Sim' : 'Não'}</td><td>${d.cd || 'Ainda não fez'}</td></tr>`;
           }).join('')}
         </tbody></table></div>
       `;
@@ -3136,8 +3212,8 @@
       const listaPerfis = document.getElementById('lista-perfis-lideranca');
       if (listaPerfis) {
         listaPerfis.innerHTML = db.perfisLideranca.length
-          ? db.perfisLideranca.map(p => `<span class="badge badge-dourado">${p.nome} (Nível ${p.nivel || 1})</span>`).join('')
-          : '<span class="badge badge-cinza">Padrão G12 / 144 / 1728</span>';
+          ? db.perfisLideranca.map(p => `<span class="badge badge-dourado">${unificarHierarquia(p.nome)} (Nível ${p.nivel || 1})</span>`).join('')
+          : '<span class="badge badge-cinza">Padrão Liderança G12 / 144 / 1728</span>';
       }
 
       const tbody = document.getElementById('tabela-acessos');
@@ -3165,7 +3241,7 @@
             <td><strong>${u.nome}</strong></td>
             <td><code>${u.login}</code></td>
             <td><code>${podeVerSenha ? (u.senha || '—') : '••••••'}</code></td>
-            <td><span class="badge badge-rosa">${u.perfil_nome || u.perfil_id || 'Liderança'}</span></td>
+            <td><span class="badge badge-rosa">${unificarHierarquia(u.perfil_nome || u.perfil_id || 'Liderança')}</span></td>
             <td>${perms.length ? perms.map(p => `<span class="badge badge-cinza" style="margin-right:4px;">${p}</span>`).join('') : 'Visualização'}</td>
             <td>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -3202,7 +3278,7 @@
             <div class="form-field">
               <label for="ea-perfil">Perfil / Cargo</label>
               <select id="ea-perfil">
-                ${(db.perfisLideranca.length ? db.perfisLideranca : [{ id: 'G12', nome: 'Liderança G12' }, { id: '144', nome: 'Liderança 144' }]).map(p => `<option value="${p.id}" data-nome="${p.nome}" ${mesmoId(p.id, user.perfil_id) ? 'selected' : ''}>${p.nome}</option>`).join('')}
+                ${(db.perfisLideranca.length ? db.perfisLideranca : [{ id: 'G12', nome: 'Liderança G12' }, { id: '144', nome: 'Liderança 144' }]).map(p => `<option value="${p.id}" data-nome="${unificarHierarquia(p.nome)}" ${mesmoId(p.id, user.perfil_id) ? 'selected' : ''}>${unificarHierarquia(p.nome)}</option>`).join('')}
               </select>
             </div>
           </div>
@@ -3229,7 +3305,7 @@
 
       const sel = document.getElementById('ea-perfil');
       const perfilId = sel.value;
-      const perfilNome = sel.options[sel.selectedIndex]?.dataset?.nome || perfilId;
+      const perfilNome = unificarHierarquia(sel.options[sel.selectedIndex]?.dataset?.nome || perfilId);
 
       const payload = {
         nome: document.getElementById('ea-nome').value.trim(),
@@ -3372,7 +3448,7 @@
             <div class="form-field">
               <label for="a-perfil">Perfil / Cargo</label>
               <select id="a-perfil">
-                ${(db.perfisLideranca.length ? db.perfisLideranca : [{ id: 'G12', nome: 'Liderança G12' }, { id: '144', nome: 'Liderança 144' }]).map(p => `<option value="${p.id}" data-nome="${p.nome}">${p.nome}</option>`).join('')}
+                ${(db.perfisLideranca.length ? db.perfisLideranca : [{ id: 'G12', nome: 'Liderança G12' }, { id: '144', nome: 'Liderança 144' }]).map(p => `<option value="${p.id}" data-nome="${unificarHierarquia(p.nome)}">${unificarHierarquia(p.nome)}</option>`).join('')}
               </select>
             </div>
           </div>
@@ -3400,7 +3476,7 @@
       e.preventDefault();
       const sel = document.getElementById('a-perfil');
       const perfilId = sel.value;
-      const perfilNome = sel.options[sel.selectedIndex]?.dataset?.nome || perfilId;
+      const perfilNome = unificarHierarquia(sel.options[sel.selectedIndex]?.dataset?.nome || perfilId);
 
       const novoUsuario = {
         id: gerarNovoId(),
